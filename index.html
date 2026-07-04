@@ -73,167 +73,109 @@
   }
   #addBtn:active{transform:scale(0.97);}
 
-  /* ---------- Today's tending strip ---------- */
-  .tending{
-    max-width:960px;
-    margin:18px auto 0;
-    padding:0 18px;
-  }
-  .tending-label{
-    font-family:var(--mono);
-    font-size:11px;
-    letter-spacing:0.12em;
-    text-transform:uppercase;
-    color:#9BA687;
-    margin-bottom:8px;
-    display:flex;
-    align-items:center;
-    gap:8px;
-  }
-  .tending-label::after{
-    content:'';
-    flex:1;
-    height:1px;
-    background:rgba(237,233,216,0.15);
-  }
-  .tending-items{
-    display:flex;
-    gap:8px;
-    overflow-x:auto;
-    padding-bottom:6px;
-    scrollbar-width:none;
-  }
-  .tending-items::-webkit-scrollbar{display:none;}
-  .tend-chip{
-    flex:0 0 auto;
-    display:flex;
-    align-items:center;
-    gap:8px;
-    background:var(--field-soft);
-    border:1px solid rgba(237,233,216,0.14);
-    border-radius:10px;
-    padding:8px 12px;
-    font-size:12.5px;
-    cursor:pointer;
-    color:var(--cream-on-dark);
-  }
-  .tend-chip .task{
-    font-family:var(--mono);
-    font-size:10.5px;
-    padding:2px 7px;
-    border-radius:6px;
-    font-weight:600;
-  }
-  .task.overdue{background:rgba(192,91,56,0.25); color:#E89A78;}
-  .task.soon{background:rgba(220,163,59,0.2); color:var(--marigold);}
-  .tend-clear{
-    font-size:12.5px;
-    color:#9BA687;
-    padding:8px 4px;
-  }
-
-  /* ---------- Grid of packet cards ---------- */
+  /* ---------- Schedule (at a glance) ---------- */
   main{
-    max-width:960px;
-    margin:14px auto 0;
+    max-width:760px;
+    margin:22px auto 0;
     padding:0 18px 70px;
   }
-  #grid{
-    display:grid;
-    grid-template-columns:repeat(2,1fr);
-    gap:12px;
+  #schedule{
+    display:flex;
+    flex-direction:column;
+    gap:8px;
   }
-  @media(min-width:640px){ #grid{grid-template-columns:repeat(3,1fr);} }
-  @media(min-width:900px){ #grid{grid-template-columns:repeat(4,1fr);} }
-
-  .card{
+  .sched-row{
     background:var(--packet);
     border-radius:var(--radius);
-    padding:0;
-    cursor:pointer;
+    padding:12px 14px;
+    display:flex;
+    align-items:center;
+    flex-wrap:wrap;
+    gap:10px 18px;
     color:var(--ink);
-    overflow:hidden;
-    display:flex;
-    flex-direction:column;
-    box-shadow:0 1px 0 rgba(0,0,0,0.25);
-    transition:transform .12s ease;
   }
-  .card:active{transform:scale(0.98);}
-
-  /* mono data strip along the top, like a nursery stake */
-  .strip{
-    font-family:var(--mono);
-    font-size:10px;
-    letter-spacing:0.06em;
+  .sched-plant{
     display:flex;
-    justify-content:space-between;
-    padding:7px 12px;
-    border-bottom:1px dashed var(--packet-edge);
-    color:var(--ink-soft);
-    text-transform:uppercase;
-  }
-  .strip .age{font-weight:600;}
-
-  .card-body{
-    padding:12px 12px 13px;
-    display:flex;
-    flex-direction:column;
+    align-items:center;
     gap:9px;
-    flex:1;
+    cursor:pointer;
+    flex:1 1 150px;
+    min-width:120px;
   }
-  .card h3{
+  .sched-icon{font-size:19px; line-height:1;}
+  .sched-name{
     font-family:'Young Serif',serif;
     font-weight:400;
-    font-size:16.5px;
-    margin:0;
-    line-height:1.22;
+    font-size:15.5px;
+    line-height:1.2;
   }
-  .health-line{
-    display:flex;
-    align-items:center;
-    gap:6px;
-    font-size:11px;
+  .sched-sub{
+    font-family:var(--mono);
+    font-size:10px;
+    text-transform:uppercase;
+    letter-spacing:0.04em;
     color:var(--ink-soft);
-    min-height:14px;
+    margin-top:2px;
   }
-  .health-dot{width:8px;height:8px;border-radius:50%;}
-  .h-thriving{background:var(--leaf);}
-  .h-watch{background:var(--marigold);}
-  .h-struggling{background:var(--clay);}
-
-  .due-rows{display:flex; flex-direction:column; gap:5px; margin-top:auto;}
-  .due-row{
+  .sched-care{
+    display:flex;
+    gap:16px;
+    flex-wrap:wrap;
+    flex:2 1 300px;
+  }
+  .sched-block{
     display:flex;
     align-items:center;
-    justify-content:space-between;
-    font-size:12px;
+    gap:7px;
+    flex-wrap:wrap;
   }
-  .due-row .k{color:var(--ink-soft); display:flex; align-items:center; gap:5px;}
-  .due-row .v{
+  .sched-label{font-size:12.5px; color:var(--ink-soft); white-space:nowrap;}
+  .sched-pill{
     font-family:var(--mono);
     font-size:11px;
     font-weight:600;
     padding:2px 8px;
     border-radius:6px;
+    white-space:nowrap;
   }
-  .v.good{background:#E6EEDF; color:var(--leaf);}
-  .v.soon{background:#F6EBD2; color:#A87C1E;}
-  .v.overdue{background:#F5DFD4; color:var(--clay);}
-
-  .add-tile{
-    border:1.5px dashed rgba(237,233,216,0.3);
-    border-radius:var(--radius);
-    display:flex;
-    flex-direction:column;
-    align-items:center;
-    justify-content:center;
-    gap:4px;
-    color:#9BA687;
-    min-height:150px;
+  .sched-pill.good{background:#E6EEDF; color:var(--leaf);}
+  .sched-pill.soon{background:#F6EBD2; color:#A87C1E;}
+  .sched-pill.overdue{background:#F5DFD4; color:var(--clay);}
+  .sched-btn{
+    border:1px solid var(--packet-edge);
+    background:#fff;
+    color:var(--ink);
+    font-family:'Instrument Sans',sans-serif;
+    font-weight:600;
+    font-size:11.5px;
+    padding:4px 9px;
+    border-radius:7px;
     cursor:pointer;
+    white-space:nowrap;
+  }
+  .sched-btn:active{transform:scale(0.96);}
+  .sched-interval{
+    display:flex;
+    align-items:center;
+    gap:3px;
+    font-family:var(--mono);
+    font-size:11px;
+    color:var(--ink-soft);
+  }
+  .sched-interval input{
+    width:38px;
+    padding:3px 4px;
+    text-align:center;
+    font-family:var(--mono);
+    font-size:11px;
+    border-radius:6px;
+  }
+  .sched-empty{
+    color:#9BA687;
+    text-align:center;
+    padding:30px 0;
     font-size:14px;
   }
-  .add-tile span{font-size:26px; line-height:1;}
 
   /* ---------- Sheets ---------- */
   .overlay{
@@ -341,13 +283,8 @@
   </div>
 </header>
 
-<div class="tending">
-  <div class="tending-label">Today's tending</div>
-  <div class="tending-items" id="tendingItems"></div>
-</div>
-
 <main>
-  <div id="grid"></div>
+  <div id="schedule"></div>
 </main>
 
 <!-- ===== Detail sheet ===== -->
@@ -397,16 +334,6 @@
 
     <details class="settings">
       <summary>Plant settings</summary>
-      <div class="row2">
-        <div>
-          <label>Water every (days)</label>
-          <input type="number" id="editWaterInterval" min="1">
-        </div>
-        <div>
-          <label>Feed every (days)</label>
-          <input type="number" id="editFeedInterval" min="1">
-        </div>
-      </div>
       <div class="row2">
         <div>
           <label>Name</label>
@@ -573,61 +500,56 @@ function render(){
 
   const active = Object.entries(plants).filter(([,p])=>!p.archived);
 
-  /* Today's tending strip */
-  const tendEl = document.getElementById('tendingItems');
-  const tasks = [];
-  active.forEach(([id,p])=>{
-    const w = careState(p,'water');
-    const f = careState(p,'feed');
-    if (w.status !== 'good') tasks.push({id, name:p.name, what:'💧 water', status:w.status, order:w.dueIn});
-    if (f.status !== 'good') tasks.push({id, name:p.name, what:'🌱 feed', status:f.status, order:f.dueIn});
-  });
-  tasks.sort((a,b)=>a.order-b.order);
-  tendEl.innerHTML = tasks.length === 0
-    ? '<div class="tend-clear">All caught up — nothing due today. 🌤️</div>'
-    : tasks.map(t=>`
-        <div class="tend-chip" onclick="openDetail('${t.id}')">
-          <span>${t.name}</span>
-          <span class="task ${t.status}">${t.what}</span>
-        </div>`).join('');
-
-  /* Grid, worst-first */
-  const grid = document.getElementById('grid');
-  grid.innerHTML = '';
-  active
+  /* Schedule, worst-first */
+  const schedule = document.getElementById('schedule');
+  if (active.length === 0){
+    schedule.innerHTML = '<div class="sched-empty">No plants yet — add one to start tracking.</div>';
+    return;
+  }
+  schedule.innerHTML = active
     .map(([id,p])=>({id, p, w:careState(p,'water'), f:careState(p,'feed')}))
     .sort((a,b)=> Math.min(rank(a.w.status),rank(a.f.status)) - Math.min(rank(b.w.status),rank(b.f.status)))
-    .forEach(({id,p,w,f})=>{
+    .map(({id,p,w,f})=>{
       const preset = TYPE_PRESETS[p.type] || TYPE_PRESETS.other;
-      const h = latestHealth(p);
       const age = daysSince(p.planted);
-      const card = document.createElement('div');
-      card.className='card';
-      card.onclick = ()=>openDetail(id);
-      card.innerHTML = `
-        <div class="strip">
-          <span>${preset.icon} ${p.type}</span>
-          <span class="age">${age===null?'—':'day '+age}</span>
-        </div>
-        <div class="card-body">
-          <h3>${p.name}</h3>
-          <div class="health-line">
-            ${h ? `<span class="health-dot h-${h.health}"></span> ${HEALTH_LABEL[h.health]} · ${fmtDate(h.date)}` : '<span style="opacity:.55">No health check yet</span>'}
+      return `
+        <div class="sched-row">
+          <div class="sched-plant" onclick="openDetail('${id}')">
+            <span class="sched-icon">${preset.icon}</span>
+            <div>
+              <div class="sched-name">${p.name}</div>
+              <div class="sched-sub">${age===null?'—':'day '+age}</div>
+            </div>
           </div>
-          <div class="due-rows">
-            <div class="due-row"><span class="k">💧 Water</span><span class="v ${w.status}">${w.text}</span></div>
-            <div class="due-row"><span class="k">🌱 Feed</span><span class="v ${f.status}">${f.text}</span></div>
+          <div class="sched-care">
+            <div class="sched-block">
+              <span class="sched-label">💧 Water</span>
+              <span class="sched-pill ${w.status}">${w.text}</span>
+              <button class="sched-btn" onclick="quickLog('${id}','water')">Log now</button>
+              <span class="sched-interval">every <input type="number" min="1" value="${p.waterInterval || preset.water}" onchange="updateInterval('${id}','water',this.value)">d</span>
+            </div>
+            <div class="sched-block">
+              <span class="sched-label">🌱 Feed</span>
+              <span class="sched-pill ${f.status}">${f.text}</span>
+              <button class="sched-btn" onclick="quickLog('${id}','feed')">Log now</button>
+              <span class="sched-interval">every <input type="number" min="1" value="${p.feedInterval || preset.feed}" onchange="updateInterval('${id}','feed',this.value)">d</span>
+            </div>
           </div>
         </div>`;
-      grid.appendChild(card);
-    });
-
-  const addTile = document.createElement('div');
-  addTile.className='add-tile';
-  addTile.innerHTML='<span>+</span>Add plant';
-  addTile.onclick = openAdd;
-  grid.appendChild(addTile);
+    }).join('');
 }
+
+function quickLog(id, type){
+  plantsRef.child(id).child('logs').push({type, date:new Date().toISOString().slice(0,10)});
+}
+window.quickLog = quickLog;
+
+function updateInterval(id, type, value){
+  const n = parseInt(value,10);
+  if (!n || n<1) return;
+  plantsRef.child(id).update(type==='water' ? {waterInterval:n} : {feedInterval:n});
+}
+window.updateInterval = updateInterval;
 
 /* ---------- Detail ---------- */
 function openDetail(id){
@@ -653,8 +575,6 @@ function renderDetail(id){
   document.getElementById('detailName').textContent = `${preset.icon} ${p.name}`;
   document.getElementById('detailMeta').textContent =
     `${p.container || '—'} · planted ${p.planted ? fmtDate(p.planted) : '—'} · day ${age ?? '—'}`;
-  document.getElementById('editWaterInterval').value = p.waterInterval || preset.water;
-  document.getElementById('editFeedInterval').value = p.feedInterval || preset.feed;
   document.getElementById('editName').value = p.name;
   document.getElementById('editPlanted').value = p.planted || '';
   document.getElementById('editContainer').value = p.container || 'in-ground';
@@ -714,8 +634,6 @@ document.getElementById('saveLogBtn').onclick = ()=>{
 document.getElementById('saveSettingsBtn').onclick = ()=>{
   if(!activeId) return;
   plantsRef.child(activeId).update({
-    waterInterval: parseInt(document.getElementById('editWaterInterval').value,10) || null,
-    feedInterval: parseInt(document.getElementById('editFeedInterval').value,10) || null,
     name: document.getElementById('editName').value.trim() || plants[activeId].name,
     planted: document.getElementById('editPlanted').value || plants[activeId].planted || null,
     container: document.getElementById('editContainer').value
