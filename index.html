@@ -1,0 +1,772 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Plot &amp; Ledger</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Young+Serif&family=Instrument+Sans:wght@400;500;600;700&family=Spline+Sans+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --field: #182419;        /* deep fir — evening garden */
+    --field-soft: #22301F;
+    --packet: #F6F3E7;       /* seed-packet paper */
+    --packet-edge: #E4DFCB;
+    --ink: #1E2415;
+    --ink-soft: #6B7258;
+    --leaf: #4E7A46;         /* healthy */
+    --marigold: #DCA33B;     /* due soon */
+    --clay: #C05B38;         /* overdue */
+    --cream-on-dark: #EDE9D8;
+    --mono: 'Spline Sans Mono', monospace;
+    --radius: 16px;
+  }
+  *{box-sizing:border-box;}
+  html{background:var(--field);}
+  body{
+    margin:0;
+    background:var(--field);
+    color:var(--cream-on-dark);
+    font-family:'Instrument Sans',sans-serif;
+    -webkit-font-smoothing:antialiased;
+    min-height:100vh;
+  }
+
+  /* ---------- Masthead ---------- */
+  header{
+    max-width:960px;
+    margin:0 auto;
+    padding:30px 18px 6px;
+  }
+  .masthead{
+    display:flex;
+    align-items:flex-end;
+    justify-content:space-between;
+    gap:12px;
+    flex-wrap:wrap;
+  }
+  .masthead h1{
+    font-family:'Young Serif',serif;
+    font-weight:400;
+    font-size:clamp(28px, 6vw, 38px);
+    margin:0;
+    letter-spacing:-0.01em;
+    color:var(--cream-on-dark);
+  }
+  .masthead .date{
+    font-family:var(--mono);
+    font-size:11px;
+    letter-spacing:0.08em;
+    text-transform:uppercase;
+    color:#9BA687;
+  }
+  #addBtn{
+    background:var(--cream-on-dark);
+    color:var(--field);
+    border:none;
+    border-radius:999px;
+    padding:10px 18px;
+    font-family:'Instrument Sans',sans-serif;
+    font-weight:600;
+    font-size:14px;
+    cursor:pointer;
+  }
+  #addBtn:active{transform:scale(0.97);}
+
+  /* ---------- Today's tending strip ---------- */
+  .tending{
+    max-width:960px;
+    margin:18px auto 0;
+    padding:0 18px;
+  }
+  .tending-label{
+    font-family:var(--mono);
+    font-size:11px;
+    letter-spacing:0.12em;
+    text-transform:uppercase;
+    color:#9BA687;
+    margin-bottom:8px;
+    display:flex;
+    align-items:center;
+    gap:8px;
+  }
+  .tending-label::after{
+    content:'';
+    flex:1;
+    height:1px;
+    background:rgba(237,233,216,0.15);
+  }
+  .tending-items{
+    display:flex;
+    gap:8px;
+    overflow-x:auto;
+    padding-bottom:6px;
+    scrollbar-width:none;
+  }
+  .tending-items::-webkit-scrollbar{display:none;}
+  .tend-chip{
+    flex:0 0 auto;
+    display:flex;
+    align-items:center;
+    gap:8px;
+    background:var(--field-soft);
+    border:1px solid rgba(237,233,216,0.14);
+    border-radius:10px;
+    padding:8px 12px;
+    font-size:12.5px;
+    cursor:pointer;
+    color:var(--cream-on-dark);
+  }
+  .tend-chip .task{
+    font-family:var(--mono);
+    font-size:10.5px;
+    padding:2px 7px;
+    border-radius:6px;
+    font-weight:600;
+  }
+  .task.overdue{background:rgba(192,91,56,0.25); color:#E89A78;}
+  .task.soon{background:rgba(220,163,59,0.2); color:var(--marigold);}
+  .tend-clear{
+    font-size:12.5px;
+    color:#9BA687;
+    padding:8px 4px;
+  }
+
+  /* ---------- Grid of packet cards ---------- */
+  main{
+    max-width:960px;
+    margin:14px auto 0;
+    padding:0 18px 70px;
+  }
+  #grid{
+    display:grid;
+    grid-template-columns:repeat(2,1fr);
+    gap:12px;
+  }
+  @media(min-width:640px){ #grid{grid-template-columns:repeat(3,1fr);} }
+  @media(min-width:900px){ #grid{grid-template-columns:repeat(4,1fr);} }
+
+  .card{
+    background:var(--packet);
+    border-radius:var(--radius);
+    padding:0;
+    cursor:pointer;
+    color:var(--ink);
+    overflow:hidden;
+    display:flex;
+    flex-direction:column;
+    box-shadow:0 1px 0 rgba(0,0,0,0.25);
+    transition:transform .12s ease;
+  }
+  .card:active{transform:scale(0.98);}
+
+  /* mono data strip along the top, like a nursery stake */
+  .strip{
+    font-family:var(--mono);
+    font-size:10px;
+    letter-spacing:0.06em;
+    display:flex;
+    justify-content:space-between;
+    padding:7px 12px;
+    border-bottom:1px dashed var(--packet-edge);
+    color:var(--ink-soft);
+    text-transform:uppercase;
+  }
+  .strip .age{font-weight:600;}
+
+  .card-body{
+    padding:12px 12px 13px;
+    display:flex;
+    flex-direction:column;
+    gap:9px;
+    flex:1;
+  }
+  .card h3{
+    font-family:'Young Serif',serif;
+    font-weight:400;
+    font-size:16.5px;
+    margin:0;
+    line-height:1.22;
+  }
+  .health-line{
+    display:flex;
+    align-items:center;
+    gap:6px;
+    font-size:11px;
+    color:var(--ink-soft);
+    min-height:14px;
+  }
+  .health-dot{width:8px;height:8px;border-radius:50%;}
+  .h-thriving{background:var(--leaf);}
+  .h-watch{background:var(--marigold);}
+  .h-struggling{background:var(--clay);}
+
+  .due-rows{display:flex; flex-direction:column; gap:5px; margin-top:auto;}
+  .due-row{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    font-size:12px;
+  }
+  .due-row .k{color:var(--ink-soft); display:flex; align-items:center; gap:5px;}
+  .due-row .v{
+    font-family:var(--mono);
+    font-size:11px;
+    font-weight:600;
+    padding:2px 8px;
+    border-radius:6px;
+  }
+  .v.good{background:#E6EEDF; color:var(--leaf);}
+  .v.soon{background:#F6EBD2; color:#A87C1E;}
+  .v.overdue{background:#F5DFD4; color:var(--clay);}
+
+  .add-tile{
+    border:1.5px dashed rgba(237,233,216,0.3);
+    border-radius:var(--radius);
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    gap:4px;
+    color:#9BA687;
+    min-height:150px;
+    cursor:pointer;
+    font-size:14px;
+  }
+  .add-tile span{font-size:26px; line-height:1;}
+
+  /* ---------- Sheets ---------- */
+  .overlay{
+    position:fixed; inset:0;
+    background:rgba(14,20,13,0.55);
+    display:none;
+    align-items:flex-end;
+    justify-content:center;
+    z-index:50;
+    backdrop-filter:blur(2px);
+  }
+  .overlay.open{display:flex;}
+  .sheet{
+    background:var(--packet);
+    color:var(--ink);
+    width:100%;
+    max-width:580px;
+    max-height:90vh;
+    overflow-y:auto;
+    border-radius:22px 22px 0 0;
+    padding:22px 20px 30px;
+    animation:up .22s ease;
+  }
+  @media(min-width:640px){
+    .overlay{align-items:center; padding:20px;}
+    .sheet{border-radius:22px; max-height:82vh;}
+  }
+  @keyframes up{from{transform:translateY(26px);opacity:0;}to{transform:translateY(0);opacity:1;}}
+
+  .sheet-head{display:flex; justify-content:space-between; align-items:flex-start; gap:10px;}
+  .sheet-head h2{font-family:'Young Serif',serif; font-weight:400; font-size:23px; margin:0; line-height:1.2;}
+  .sheet-sub{font-family:var(--mono); font-size:10.5px; text-transform:uppercase; letter-spacing:0.07em; color:var(--ink-soft); margin-top:6px;}
+  .closeBtn{background:none;border:none;font-size:20px;color:var(--ink-soft);cursor:pointer;line-height:1;padding:4px;}
+
+  label{display:block; font-size:11px; font-weight:600; text-transform:uppercase; letter-spacing:0.06em; color:var(--ink-soft); margin:16px 0 6px;}
+  input, select, textarea{
+    width:100%;
+    font-family:'Instrument Sans',sans-serif;
+    font-size:14px;
+    padding:10px 12px;
+    border:1px solid var(--packet-edge);
+    border-radius:10px;
+    background:#fff;
+    color:var(--ink);
+  }
+  textarea{resize:vertical; min-height:56px;}
+  .row2{display:grid; grid-template-columns:1fr 1fr; gap:10px;}
+
+  .btn{border:none;border-radius:999px;padding:11px 18px;font-family:'Instrument Sans',sans-serif;font-weight:600;font-size:14px;cursor:pointer;}
+  .btn-primary{background:var(--ink); color:var(--packet);}
+  .btn-ghost{background:transparent;color:var(--ink-soft);border:1px solid var(--packet-edge);}
+  .btn-danger{background:transparent;color:var(--clay);border:1px solid #E5C6B6;}
+  .actions{display:flex; gap:8px; margin-top:16px; flex-wrap:wrap;}
+
+  .seg{display:flex; gap:6px;}
+  .seg button{
+    flex:1; padding:9px 4px; border-radius:9px; border:1px solid var(--packet-edge);
+    background:#fff; font-size:12.5px; font-weight:600; color:var(--ink-soft); cursor:pointer;
+    font-family:'Instrument Sans',sans-serif;
+  }
+  .seg button.active{background:var(--ink); color:var(--packet); border-color:var(--ink);}
+  .seg.health button.active[data-h="thriving"]{background:var(--leaf); border-color:var(--leaf);}
+  .seg.health button.active[data-h="watch"]{background:var(--marigold); border-color:var(--marigold); color:var(--ink);}
+  .seg.health button.active[data-h="struggling"]{background:var(--clay); border-color:var(--clay);}
+
+  .hidden{display:none !important;}
+
+  details.settings{margin-top:20px; border-top:1px dashed var(--packet-edge); padding-top:12px;}
+  details.settings summary{
+    font-family:var(--mono); font-size:11px; text-transform:uppercase; letter-spacing:0.08em;
+    color:var(--ink-soft); cursor:pointer; list-style:none;
+  }
+  details.settings summary::before{content:'▸ ';}
+  details.settings[open] summary::before{content:'▾ ';}
+
+  .timeline{margin-top:20px;}
+  .tl-label{
+    font-family:var(--mono); font-size:11px; text-transform:uppercase; letter-spacing:0.1em;
+    color:var(--ink-soft); display:flex; align-items:center; gap:8px; margin-bottom:6px;
+  }
+  .tl-label::after{content:''; flex:1; height:1px; background:var(--packet-edge);}
+  .tl-item{display:flex; gap:11px; padding:10px 0; border-bottom:1px dashed var(--packet-edge); font-size:13.5px;}
+  .tl-item:last-child{border-bottom:none;}
+  .tl-icon{font-size:15px; margin-top:1px;}
+  .tl-date{font-family:var(--mono); color:var(--ink-soft); font-size:10.5px; margin-top:3px; text-transform:uppercase; letter-spacing:0.05em;}
+  .tl-tag{
+    display:inline-block; font-family:var(--mono); font-size:10px; font-weight:600;
+    padding:1px 7px; border-radius:5px; margin-left:6px; text-transform:uppercase; letter-spacing:0.04em;
+  }
+  .tl-tag.thriving{background:#E6EEDF; color:var(--leaf);}
+  .tl-tag.watch{background:#F6EBD2; color:#A87C1E;}
+  .tl-tag.struggling{background:#F5DFD4; color:var(--clay);}
+  .empty{color:var(--ink-soft); font-size:13px; padding:18px 0; text-align:center;}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="masthead">
+    <div>
+      <h1>Plot &amp; Ledger</h1>
+      <div class="date" id="todayLine"></div>
+    </div>
+    <button id="addBtn">+ Add plant</button>
+  </div>
+</header>
+
+<div class="tending">
+  <div class="tending-label">Today's tending</div>
+  <div class="tending-items" id="tendingItems"></div>
+</div>
+
+<main>
+  <div id="grid"></div>
+</main>
+
+<!-- ===== Detail sheet ===== -->
+<div class="overlay" id="detailOverlay">
+  <div class="sheet">
+    <div class="sheet-head">
+      <div>
+        <h2 id="detailName">Plant</h2>
+        <div class="sheet-sub" id="detailMeta"></div>
+      </div>
+      <button class="closeBtn" id="detailClose">✕</button>
+    </div>
+
+    <label>Log an entry</label>
+    <div class="seg" id="logTypeToggle">
+      <button data-type="water" class="active">💧 Water</button>
+      <button data-type="feed">🌱 Feed</button>
+      <button data-type="health">🩺 Health</button>
+    </div>
+
+    <div id="feedFields" class="hidden">
+      <label>Product</label>
+      <input type="text" id="logProduct" placeholder="e.g. Tomato-Tone 3-4-6, fish emulsion…">
+    </div>
+
+    <div id="healthFields" class="hidden">
+      <label>Condition</label>
+      <div class="seg health" id="healthToggle">
+        <button data-h="thriving">Thriving</button>
+        <button data-h="watch" class="active">Watch</button>
+        <button data-h="struggling">Struggling</button>
+      </div>
+    </div>
+
+    <div class="row2">
+      <div>
+        <label>Date</label>
+        <input type="date" id="logDate">
+      </div>
+      <div>
+        <label>&nbsp;</label>
+        <button class="btn btn-primary" style="width:100%;" id="saveLogBtn">Save entry</button>
+      </div>
+    </div>
+    <label>Note</label>
+    <textarea id="logNote" placeholder="Amount, what you noticed, anything worth remembering…"></textarea>
+
+    <details class="settings">
+      <summary>Plant settings</summary>
+      <div class="row2">
+        <div>
+          <label>Water every (days)</label>
+          <input type="number" id="editWaterInterval" min="1">
+        </div>
+        <div>
+          <label>Feed every (days)</label>
+          <input type="number" id="editFeedInterval" min="1">
+        </div>
+      </div>
+      <div class="row2">
+        <div>
+          <label>Name</label>
+          <input type="text" id="editName">
+        </div>
+        <div>
+          <label>Date planted</label>
+          <input type="date" id="editPlanted">
+        </div>
+      </div>
+      <label>Planted in</label>
+      <select id="editContainer">
+        <option value="in-ground">In-ground</option>
+        <option value="fabric pot">Fabric pot</option>
+        <option value="ceramic pot">Ceramic / glazed pot</option>
+        <option value="plastic pot">Plastic container</option>
+      </select>
+      <div class="actions">
+        <button class="btn btn-ghost" id="saveSettingsBtn">Save settings</button>
+        <button class="btn btn-danger" id="archiveBtn">Remove plant</button>
+      </div>
+    </details>
+
+    <div class="timeline">
+      <div class="tl-label">History</div>
+      <div id="detailTimeline"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== Add plant sheet ===== -->
+<div class="overlay" id="addOverlay">
+  <div class="sheet">
+    <div class="sheet-head">
+      <h2>Add a plant</h2>
+      <button class="closeBtn" id="addClose">✕</button>
+    </div>
+    <label>Name</label>
+    <input type="text" id="newName" placeholder="e.g. Kishu Mandarin">
+    <label>Type</label>
+    <select id="newType">
+      <option value="citrus">Citrus 🍋</option>
+      <option value="tomato">Tomato 🍅</option>
+      <option value="pepper">Pepper 🌶️</option>
+      <option value="vine">Vine / Melon 🍉</option>
+      <option value="other">Other 🌿</option>
+    </select>
+    <div class="row2">
+      <div>
+        <label>Container</label>
+        <select id="newContainer">
+          <option value="in-ground">In-ground</option>
+          <option value="fabric pot">Fabric pot</option>
+          <option value="ceramic pot">Ceramic / glazed pot</option>
+          <option value="plastic pot">Plastic container</option>
+        </select>
+      </div>
+      <div>
+        <label>Date planted</label>
+        <input type="date" id="newPlanted">
+      </div>
+    </div>
+    <div class="actions">
+      <button class="btn btn-primary" id="saveNewBtn">Add plant</button>
+    </div>
+  </div>
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script>
+/* =========================================================
+   FIREBASE CONFIG — replace with your project's credentials
+   ========================================================= */
+const firebaseConfig = {
+  apiKey: "AIzaSyD8z8fDUSyvx6V4JZfzzKXlVlhT2sEpMu8",
+  authDomain: "plot-and-ledger.firebaseapp.com",
+  databaseURL: "https://plot-and-ledger-default-rtdb.firebaseio.com",
+  projectId: "plot-and-ledger",
+  storageBucket: "plot-and-ledger.firebasestorage.app",
+  messagingSenderId: "877184847662",
+  appId: "1:877184847662:web:b2792e7f4eeb9d076f74bf"
+};
+firebase.initializeApp(firebaseConfig);
+const db = firebase.database();
+const plantsRef = db.ref('plants');
+
+const TYPE_PRESETS = {
+  citrus: { icon: '🍋', water: 7, feed: 30 },
+  tomato: { icon: '🍅', water: 4, feed: 21 },
+  pepper: { icon: '🌶️', water: 5, feed: 21 },
+  vine:   { icon: '🍉', water: 5, feed: 21 },
+  other:  { icon: '🌿', water: 6, feed: 21 }
+};
+const HEALTH_LABEL = {thriving:'Thriving', watch:'Watch', struggling:'Struggling'};
+
+let plants = {};
+let activeId = null;
+let activeLogType = 'water';
+let activeHealth = 'watch';
+
+/* ---------- Sync ---------- */
+plantsRef.on('value', snap => {
+  plants = snap.val() || {};
+  render();
+  if (activeId && plants[activeId]) renderDetail(activeId);
+});
+
+function seedIfEmpty(){
+  plantsRef.once('value', snap => {
+    if (snap.val()) return;
+    const starter = [
+      ['Meyer Lemon','citrus','ceramic pot'],
+      ['Unidentified Lemon','citrus','in-ground'],
+      ['Dekopon','citrus','in-ground'],
+      ['Moro Blood Orange','citrus','in-ground'],
+      ['Kishu Mandarin','citrus','in-ground'],
+      ['Carolina Reaper','pepper','fabric pot'],
+      ['Shishito Pepper','pepper','fabric pot'],
+      ['Pink Brandywine Tomato','tomato','fabric pot'],
+      ['Cherokee Purple Tomato','tomato','fabric pot'],
+      ['Black Diamond Watermelon','vine','in-ground']
+    ];
+    starter.forEach(([name,type,container]) => addPlant(name,type,container,null));
+  });
+}
+
+/* ---------- Helpers ---------- */
+const DAY = 86400000;
+function daysSince(dateStr){
+  if(!dateStr) return null;
+  return Math.floor((Date.now() - new Date(dateStr).getTime()) / DAY);
+}
+function lastLogOfType(p, type){
+  const logs = p.logs ? Object.values(p.logs) : [];
+  return logs.filter(l=>l.type===type).sort((a,b)=>new Date(b.date)-new Date(a.date))[0] || null;
+}
+function careState(p, type){
+  const preset = TYPE_PRESETS[p.type] || TYPE_PRESETS.other;
+  const interval = (type==='water' ? p.waterInterval : p.feedInterval) || preset[type==='water'?'water':'feed'];
+  const last = lastLogOfType(p, type);
+  const since = last ? daysSince(last.date) : null;
+  const dueIn = since === null ? -999 : interval - since;   // negative = overdue
+  let status, text;
+  if (since === null){ status='overdue'; text='never'; }
+  else if (dueIn < 0){ status='overdue'; text=`${-dueIn}d over`; }
+  else if (dueIn === 0){ status='soon'; text='due today'; }
+  else if (dueIn === 1){ status='soon'; text='due tmrw'; }
+  else { status='good'; text=`in ${dueIn}d`; }
+  return {status, text, since, dueIn, interval};
+}
+function latestHealth(p){
+  const h = lastLogOfType(p,'health');
+  return h && h.health ? h : null;
+}
+function fmtDate(d){ return new Date(d).toLocaleDateString(undefined,{month:'short', day:'numeric'}); }
+function rank(s){ return s==='overdue'?0 : s==='soon'?1 : 2; }
+
+/* ---------- Render ---------- */
+function render(){
+  const today = new Date();
+  document.getElementById('todayLine').textContent =
+    today.toLocaleDateString(undefined,{weekday:'long', month:'long', day:'numeric'});
+
+  const active = Object.entries(plants).filter(([,p])=>!p.archived);
+
+  /* Today's tending strip */
+  const tendEl = document.getElementById('tendingItems');
+  const tasks = [];
+  active.forEach(([id,p])=>{
+    const w = careState(p,'water');
+    const f = careState(p,'feed');
+    if (w.status !== 'good') tasks.push({id, name:p.name, what:'💧 water', status:w.status, order:w.dueIn});
+    if (f.status !== 'good') tasks.push({id, name:p.name, what:'🌱 feed', status:f.status, order:f.dueIn});
+  });
+  tasks.sort((a,b)=>a.order-b.order);
+  tendEl.innerHTML = tasks.length === 0
+    ? '<div class="tend-clear">All caught up — nothing due today. 🌤️</div>'
+    : tasks.map(t=>`
+        <div class="tend-chip" onclick="openDetail('${t.id}')">
+          <span>${t.name}</span>
+          <span class="task ${t.status}">${t.what}</span>
+        </div>`).join('');
+
+  /* Grid, worst-first */
+  const grid = document.getElementById('grid');
+  grid.innerHTML = '';
+  active
+    .map(([id,p])=>({id, p, w:careState(p,'water'), f:careState(p,'feed')}))
+    .sort((a,b)=> Math.min(rank(a.w.status),rank(a.f.status)) - Math.min(rank(b.w.status),rank(b.f.status)))
+    .forEach(({id,p,w,f})=>{
+      const preset = TYPE_PRESETS[p.type] || TYPE_PRESETS.other;
+      const h = latestHealth(p);
+      const age = daysSince(p.planted);
+      const card = document.createElement('div');
+      card.className='card';
+      card.onclick = ()=>openDetail(id);
+      card.innerHTML = `
+        <div class="strip">
+          <span>${preset.icon} ${p.type}</span>
+          <span class="age">${age===null?'—':'day '+age}</span>
+        </div>
+        <div class="card-body">
+          <h3>${p.name}</h3>
+          <div class="health-line">
+            ${h ? `<span class="health-dot h-${h.health}"></span> ${HEALTH_LABEL[h.health]} · ${fmtDate(h.date)}` : '<span style="opacity:.55">No health check yet</span>'}
+          </div>
+          <div class="due-rows">
+            <div class="due-row"><span class="k">💧 Water</span><span class="v ${w.status}">${w.text}</span></div>
+            <div class="due-row"><span class="k">🌱 Feed</span><span class="v ${f.status}">${f.text}</span></div>
+          </div>
+        </div>`;
+      grid.appendChild(card);
+    });
+
+  const addTile = document.createElement('div');
+  addTile.className='add-tile';
+  addTile.innerHTML='<span>+</span>Add plant';
+  addTile.onclick = openAdd;
+  grid.appendChild(addTile);
+}
+
+/* ---------- Detail ---------- */
+function openDetail(id){
+  activeId = id;
+  setLogType('water');
+  document.getElementById('logNote').value='';
+  document.getElementById('logProduct').value='';
+  document.getElementById('logDate').value = new Date().toISOString().slice(0,10);
+  renderDetail(id);
+  document.getElementById('detailOverlay').classList.add('open');
+}
+window.openDetail = openDetail;
+
+function closeDetail(){
+  document.getElementById('detailOverlay').classList.remove('open');
+  activeId=null;
+}
+function renderDetail(id){
+  const p = plants[id];
+  if(!p) return closeDetail();
+  const preset = TYPE_PRESETS[p.type] || TYPE_PRESETS.other;
+  const age = daysSince(p.planted);
+  document.getElementById('detailName').textContent = `${preset.icon} ${p.name}`;
+  document.getElementById('detailMeta').textContent =
+    `${p.container || '—'} · planted ${p.planted ? fmtDate(p.planted) : '—'} · day ${age ?? '—'}`;
+  document.getElementById('editWaterInterval').value = p.waterInterval || preset.water;
+  document.getElementById('editFeedInterval').value = p.feedInterval || preset.feed;
+  document.getElementById('editName').value = p.name;
+  document.getElementById('editPlanted').value = p.planted || '';
+  document.getElementById('editContainer').value = p.container || 'in-ground';
+
+  const logs = p.logs ? Object.values(p.logs).sort((a,b)=>new Date(b.date)-new Date(a.date)) : [];
+  const tl = document.getElementById('detailTimeline');
+  const icon = {water:'💧', feed:'🌱', health:'🩺'};
+  tl.innerHTML = logs.length===0
+    ? '<div class="empty">No entries yet — log the first watering, feeding, or health check above.</div>'
+    : logs.map(l=>`
+      <div class="tl-item">
+        <span class="tl-icon">${icon[l.type]||'•'}</span>
+        <div>
+          <div>
+            ${l.type==='feed' && l.product ? `<strong>${l.product}</strong>${l.note?' — '+l.note:''}`
+              : l.type==='health' ? `${l.note || 'Health check'}${l.health?`<span class="tl-tag ${l.health}">${HEALTH_LABEL[l.health]}</span>`:''}`
+              : (l.note || 'Watered')}
+          </div>
+          <div class="tl-date">${fmtDate(l.date)}</div>
+        </div>
+      </div>`).join('');
+}
+
+function setLogType(type){
+  activeLogType = type;
+  document.querySelectorAll('#logTypeToggle button').forEach(b=>b.classList.toggle('active', b.dataset.type===type));
+  document.getElementById('feedFields').classList.toggle('hidden', type!=='feed');
+  document.getElementById('healthFields').classList.toggle('hidden', type!=='health');
+}
+document.querySelectorAll('#logTypeToggle button').forEach(btn=>{
+  btn.onclick = ()=>setLogType(btn.dataset.type);
+});
+document.querySelectorAll('#healthToggle button').forEach(btn=>{
+  btn.onclick = ()=>{
+    activeHealth = btn.dataset.h;
+    document.querySelectorAll('#healthToggle button').forEach(b=>b.classList.toggle('active', b===btn));
+  };
+});
+
+document.getElementById('saveLogBtn').onclick = ()=>{
+  if(!activeId) return;
+  const entry = {
+    type: activeLogType,
+    date: document.getElementById('logDate').value || new Date().toISOString().slice(0,10),
+    note: document.getElementById('logNote').value.trim()
+  };
+  if (activeLogType==='feed'){
+    const prod = document.getElementById('logProduct').value.trim();
+    if (prod) entry.product = prod;
+  }
+  if (activeLogType==='health') entry.health = activeHealth;
+  plantsRef.child(activeId).child('logs').push(entry);
+  document.getElementById('logNote').value='';
+  document.getElementById('logProduct').value='';
+};
+
+document.getElementById('saveSettingsBtn').onclick = ()=>{
+  if(!activeId) return;
+  plantsRef.child(activeId).update({
+    waterInterval: parseInt(document.getElementById('editWaterInterval').value,10) || null,
+    feedInterval: parseInt(document.getElementById('editFeedInterval').value,10) || null,
+    name: document.getElementById('editName').value.trim() || plants[activeId].name,
+    planted: document.getElementById('editPlanted').value || plants[activeId].planted || null,
+    container: document.getElementById('editContainer').value
+  });
+};
+
+document.getElementById('archiveBtn').onclick = ()=>{
+  if(!activeId) return;
+  if(!confirm('Remove this plant from your garden? Its history is kept, not deleted.')) return;
+  plantsRef.child(activeId).update({archived:true});
+  closeDetail();
+};
+
+document.getElementById('detailClose').onclick = closeDetail;
+document.getElementById('detailOverlay').onclick = e=>{ if(e.target.id==='detailOverlay') closeDetail(); };
+
+/* ---------- Add ---------- */
+function openAdd(){
+  document.getElementById('newName').value='';
+  document.getElementById('newType').value='citrus';
+  document.getElementById('newContainer').value='in-ground';
+  document.getElementById('newPlanted').value=new Date().toISOString().slice(0,10);
+  document.getElementById('addOverlay').classList.add('open');
+}
+document.getElementById('addBtn').onclick = openAdd;
+document.getElementById('addClose').onclick = ()=>document.getElementById('addOverlay').classList.remove('open');
+document.getElementById('addOverlay').onclick = e=>{ if(e.target.id==='addOverlay') document.getElementById('addOverlay').classList.remove('open'); };
+
+function addPlant(name,type,container,planted){
+  const preset = TYPE_PRESETS[type] || TYPE_PRESETS.other;
+  plantsRef.push({
+    name, type, container,
+    planted: planted || new Date().toISOString().slice(0,10),
+    waterInterval: preset.water,
+    feedInterval: preset.feed,
+    archived: false
+  });
+}
+document.getElementById('saveNewBtn').onclick = ()=>{
+  const name = document.getElementById('newName').value.trim();
+  if(!name){ alert('Give the plant a name first.'); return; }
+  addPlant(
+    name,
+    document.getElementById('newType').value,
+    document.getElementById('newContainer').value,
+    document.getElementById('newPlanted').value
+  );
+  document.getElementById('addOverlay').classList.remove('open');
+};
+
+seedIfEmpty();
+</script>
+</body>
+</html>
