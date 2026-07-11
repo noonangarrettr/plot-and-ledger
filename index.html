@@ -196,6 +196,31 @@
   }
   .seg button.active{background:var(--ink); color:var(--packet); border-color:var(--ink);}
 
+  /* Emoji picker */
+  .emoji-grid{
+    display:grid;
+    grid-template-columns:repeat(7, 1fr);
+    gap:5px;
+    margin-top:6px;
+  }
+  .emoji-grid button{
+    font-size:21px;
+    line-height:1;
+    padding:7px 0;
+    border:1px solid transparent;
+    border-radius:10px;
+    background:#fff;
+  }
+  .emoji-grid button.selected{border-color:var(--ink); background:var(--cream);}
+  .emoji-grid button:active{transform:scale(0.9);}
+  #detailIcon{
+    background:none; border:none; font-size:24px; line-height:1;
+    margin-top:6px; padding:2px; border-radius:8px;
+  }
+  #detailIcon:active{transform:scale(0.9);}
+  #detailEmoji[hidden]{display:none;}
+  #detailEmoji{margin-bottom:4px;}
+
   .btn{border:none;border-radius:999px;padding:11px 18px;font-weight:600;font-size:14px;}
   .btn-primary{background:var(--ink); color:var(--packet); width:100%; margin-top:14px;}
   .btn-danger{background:transparent;color:var(--clay);border:1px solid #E5C6B6; width:100%; margin-top:22px;}
@@ -266,10 +291,11 @@
 <div class="overlay" id="detailOverlay">
   <div class="sheet">
     <div class="sheet-head">
-      <span class="icon" id="detailIcon">🌿</span>
+      <button id="detailIcon" title="Change icon" aria-label="Change icon">🌿</button>
       <input type="text" id="detailName" aria-label="Plant name">
       <button class="closeBtn" data-close>✕</button>
     </div>
+    <div class="emoji-grid" id="detailEmoji" hidden></div>
 
     <label>Add an entry</label>
     <div class="seg" id="entryType">
@@ -299,13 +325,7 @@
     <label>Name</label>
     <input type="text" id="newName" placeholder="e.g. Kishu Mandarin">
     <label>Icon</label>
-    <select id="newType">
-      <option value="citrus">🍋 Citrus</option>
-      <option value="tomato">🍅 Tomato</option>
-      <option value="pepper">🌶️ Pepper</option>
-      <option value="vine">🍉 Vine / Melon</option>
-      <option value="other">🌿 Other</option>
-    </select>
+    <div class="emoji-grid" id="newEmoji"></div>
     <button class="btn btn-primary" id="saveNewBtn">Add plant</button>
   </div>
 </div>
@@ -342,6 +362,25 @@ const ICONS = { citrus:'🍋', tomato:'🍅', pepper:'🌶️', vine:'🍉', oth
 const CARE = { water:{icon:'💧', verb:'Watered'}, feed:{icon:'🌱', verb:'Fed'} };
 const DAY = 86400000;
 
+/* Emoji palette for the icon picker */
+const EMOJI = [
+  '🍋','🍊','🍅','🌶️','🫑','🍆','🥒',
+  '🍉','🍓','🫐','🍇','🍑','🍎','🥝',
+  '🥑','🌽','🥕','🥬','🥦','🧄','🫛',
+  '🌿','🌱','🌵','🌸','🌻','🌹','🍃'
+];
+function buildEmojiPicker(container, current, onPick){
+  container.innerHTML = EMOJI.map(e =>
+    `<button type="button" data-emoji="${e}"${e === current ? ' class="selected"' : ''}>${e}</button>`
+  ).join('');
+  container.onclick = ev => {
+    const b = ev.target.closest('[data-emoji]');
+    if (!b) return;
+    container.querySelectorAll('button').forEach(x => x.classList.toggle('selected', x === b));
+    onPick(b.dataset.emoji);
+  };
+}
+
 const esc = s => String(s).replace(/[&<>"']/g, c =>
   ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
@@ -371,7 +410,7 @@ function lastDone(p, type){
   const [first] = careLogs(p, type);
   return first ? daysAgo(first[1].date) : null;   // null = never
 }
-function plantIcon(p){ return ICONS[p.type] || ICONS.other; }
+function plantIcon(p){ return p.icon || ICONS[p.type] || ICONS.other; }
 
 /* ============ Plant list ============ */
 function careBtnHTML(type, days){
@@ -440,6 +479,7 @@ function openDetail(id){
   setEntryType('water');
   $('entryDate').value = todayStr();
   $('entryNote').value = '';
+  $('detailEmoji').hidden = true;
   renderDetail();
   $('detailOverlay').classList.add('open');
 }
@@ -504,6 +544,16 @@ $('detailName').addEventListener('change', () => {
   if (openPlantId && name) savePlant(openPlantId, {name});
 });
 
+$('detailIcon').addEventListener('click', () => {
+  const picker = $('detailEmoji');
+  if (!picker.hidden){ picker.hidden = true; return; }
+  buildEmojiPicker(picker, plantIcon(plants[openPlantId]), emoji => {
+    if (openPlantId) savePlant(openPlantId, {icon: emoji});
+    picker.hidden = true;
+  });
+  picker.hidden = false;
+});
+
 $('removeBtn').addEventListener('click', () => {
   if (!openPlantId) return;
   if (!confirm('Remove this plant? Its history is kept, not deleted.')) return;
@@ -512,16 +562,18 @@ $('removeBtn').addEventListener('click', () => {
 });
 
 /* ============ Add plant ============ */
+let newIcon = '🌿';
 $('addBtn').addEventListener('click', () => {
   $('newName').value = '';
-  $('newType').value = 'other';
+  newIcon = '🌿';
+  buildEmojiPicker($('newEmoji'), newIcon, emoji => { newIcon = emoji; });
   $('addOverlay').classList.add('open');
   $('newName').focus();
 });
 $('saveNewBtn').addEventListener('click', () => {
   const name = $('newName').value.trim();
   if (!name){ alert('Give the plant a name first.'); return; }
-  addPlant({name, type: $('newType').value, archived: false});
+  addPlant({name, icon: newIcon, archived: false});
   $('addOverlay').classList.remove('open');
 });
 
