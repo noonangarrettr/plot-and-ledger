@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Plot &amp; Ledger</title>
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
@@ -12,20 +12,18 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#182419">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Young+Serif&family=Instrument+Sans:wght@400;500;600;700&family=Spline+Sans+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Young+Serif&family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
+  /* ============ Tokens ============ */
   :root{
-    --field: #182419;        /* deep fir — evening garden */
-    --field-soft: #22301F;
+    --field: #182419;        /* deep fir background */
     --packet: #F6F3E7;       /* seed-packet paper */
     --packet-edge: #E4DFCB;
     --ink: #1E2415;
     --ink-soft: #6B7258;
-    --leaf: #4E7A46;         /* healthy */
-    --marigold: #DCA33B;     /* due soon */
-    --clay: #C05B38;         /* overdue */
-    --cream-on-dark: #EDE9D8;
-    --mono: 'Spline Sans Mono', monospace;
+    --leaf: #4E7A46;
+    --clay: #C05B38;
+    --cream: #EDE9D8;
     --radius: 16px;
   }
   *{box-sizing:border-box;}
@@ -33,158 +31,107 @@
   body{
     margin:0;
     background:var(--field);
-    color:var(--cream-on-dark);
+    color:var(--cream);
     font-family:'Instrument Sans',sans-serif;
     -webkit-font-smoothing:antialiased;
     min-height:100vh;
   }
+  button{font-family:inherit; cursor:pointer;}
 
-  /* ---------- Masthead ---------- */
+  /* ============ Header ============ */
   header{
-    max-width:960px;
+    max-width:640px;
     margin:0 auto;
-    padding:30px 18px 6px;
-  }
-  .masthead{
+    padding:28px 16px 4px;
     display:flex;
     align-items:flex-end;
     justify-content:space-between;
     gap:12px;
-    flex-wrap:wrap;
   }
-  .masthead h1{
+  header h1{
     font-family:'Young Serif',serif;
     font-weight:400;
-    font-size:clamp(28px, 6vw, 38px);
+    font-size:clamp(26px, 6vw, 34px);
     margin:0;
     letter-spacing:-0.01em;
-    color:var(--cream-on-dark);
   }
-  .masthead .date{
-    font-family:var(--mono);
-    font-size:11px;
-    letter-spacing:0.08em;
+  header .date{
+    font-size:12px;
+    letter-spacing:0.06em;
     text-transform:uppercase;
     color:#9BA687;
+    margin-top:4px;
   }
   #addBtn{
-    background:var(--cream-on-dark);
+    background:var(--cream);
     color:var(--field);
     border:none;
     border-radius:999px;
-    padding:10px 18px;
-    font-family:'Instrument Sans',sans-serif;
+    padding:10px 16px;
     font-weight:600;
     font-size:14px;
-    cursor:pointer;
+    flex-shrink:0;
   }
   #addBtn:active{transform:scale(0.97);}
 
-  /* ---------- Schedule (at a glance) ---------- */
-  main{
-    max-width:760px;
-    margin:22px auto 0;
-    padding:0 18px 70px;
-  }
-  #schedule{
-    display:flex;
-    flex-direction:column;
-    gap:8px;
-  }
-  .sched-row{
+  /* ============ Plant list ============ */
+  main{max-width:640px; margin:18px auto 0; padding:0 16px 90px;}
+  #plantList{list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:8px;}
+  .plant{
     background:var(--packet);
+    color:var(--ink);
     border-radius:var(--radius);
-    padding:12px 14px;
+    padding:8px 8px 8px 14px;
     display:flex;
     align-items:center;
-    flex-wrap:wrap;
-    gap:10px 18px;
-    color:var(--ink);
+    gap:10px;
   }
-  .sched-plant{
+  .plant-name{
+    flex:1;
+    min-width:0;
+    background:none;
+    border:none;
+    text-align:left;
+    padding:8px 0;
     display:flex;
     align-items:center;
     gap:9px;
-    cursor:pointer;
-    flex:1 1 150px;
-    min-width:120px;
-  }
-  .sched-icon{font-size:19px; line-height:1;}
-  .sched-name{
-    font-family:'Young Serif',serif;
-    font-weight:400;
-    font-size:15.5px;
-    line-height:1.2;
-  }
-  .sched-sub{
-    font-family:var(--mono);
-    font-size:10px;
-    text-transform:uppercase;
-    letter-spacing:0.04em;
-    color:var(--ink-soft);
-    margin-top:2px;
-  }
-  .sched-care{
-    display:flex;
-    gap:16px;
-    flex-wrap:wrap;
-    flex:2 1 300px;
-  }
-  .sched-block{
-    display:flex;
-    align-items:center;
-    gap:7px;
-    flex-wrap:wrap;
-  }
-  .sched-label{font-size:12.5px; color:var(--ink-soft); white-space:nowrap;}
-  .sched-pill{
-    font-family:var(--mono);
-    font-size:11px;
-    font-weight:600;
-    padding:2px 8px;
-    border-radius:6px;
-    white-space:nowrap;
-  }
-  .sched-pill.good{background:#E6EEDF; color:var(--leaf);}
-  .sched-pill.soon{background:#F6EBD2; color:#A87C1E;}
-  .sched-pill.overdue{background:#F5DFD4; color:var(--clay);}
-  .sched-btn{
-    border:1px solid var(--packet-edge);
-    background:#fff;
     color:var(--ink);
-    font-family:'Instrument Sans',sans-serif;
-    font-weight:600;
-    font-size:11.5px;
-    padding:4px 9px;
-    border-radius:7px;
-    cursor:pointer;
-    white-space:nowrap;
   }
-  .sched-btn:active{transform:scale(0.96);}
-  .sched-interval{
+  .plant-name .icon{font-size:19px; line-height:1;}
+  .plant-name .label{
+    font-family:'Young Serif',serif;
+    font-size:16px;
+    line-height:1.25;
+    overflow-wrap:break-word;
+    min-width:0;
+  }
+  .care-btn{
+    width:76px;
+    padding:7px 4px 6px;
+    border:1px solid var(--packet-edge);
+    border-radius:12px;
+    background:#fff;
     display:flex;
+    flex-direction:column;
     align-items:center;
-    gap:3px;
-    font-family:var(--mono);
-    font-size:11px;
-    color:var(--ink-soft);
+    gap:1px;
+    flex-shrink:0;
   }
-  .sched-interval input{
-    width:38px;
-    padding:3px 4px;
-    text-align:center;
-    font-family:var(--mono);
-    font-size:11px;
-    border-radius:6px;
-  }
-  .sched-empty{
+  .care-btn:active{transform:scale(0.95);}
+  .care-days{font-size:16px; font-weight:700; color:var(--ink); line-height:1.2;}
+  .care-days.today{color:var(--leaf);}
+  .care-days.never{color:var(--ink-soft); font-weight:500;}
+  .care-label{font-size:10.5px; color:var(--ink-soft); letter-spacing:0.03em;}
+  .list-note{
     color:#9BA687;
     text-align:center;
-    padding:30px 0;
+    padding:34px 10px;
     font-size:14px;
+    line-height:1.5;
   }
 
-  /* ---------- Sheets ---------- */
+  /* ============ Sheets ============ */
   .overlay{
     position:fixed; inset:0;
     background:rgba(14,20,13,0.55);
@@ -199,11 +146,11 @@
     background:var(--packet);
     color:var(--ink);
     width:100%;
-    max-width:580px;
-    max-height:90vh;
+    max-width:560px;
+    max-height:88vh;
     overflow-y:auto;
     border-radius:22px 22px 0 0;
-    padding:22px 20px 30px;
+    padding:20px 18px calc(26px + env(safe-area-inset-bottom));
     animation:up .22s ease;
   }
   @media(min-width:640px){
@@ -212,15 +159,27 @@
   }
   @keyframes up{from{transform:translateY(26px);opacity:0;}to{transform:translateY(0);opacity:1;}}
 
-  .sheet-head{display:flex; justify-content:space-between; align-items:flex-start; gap:10px;}
-  .sheet-head h2{font-family:'Young Serif',serif; font-weight:400; font-size:23px; margin:0; line-height:1.2;}
-  .sheet-sub{font-family:var(--mono); font-size:10.5px; text-transform:uppercase; letter-spacing:0.07em; color:var(--ink-soft); margin-top:6px;}
-  .closeBtn{background:none;border:none;font-size:20px;color:var(--ink-soft);cursor:pointer;line-height:1;padding:4px;}
+  .sheet-head{display:flex; align-items:flex-start; gap:8px;}
+  .sheet-head .icon{font-size:24px; margin-top:6px;}
+  .closeBtn{background:none;border:none;font-size:20px;color:var(--ink-soft);line-height:1;padding:6px 4px;}
+  #detailName{
+    flex:1;
+    min-width:0;
+    font-family:'Young Serif',serif;
+    font-size:22px;
+    border:none;
+    background:transparent;
+    color:var(--ink);
+    padding:4px 0;
+    border-bottom:1px dashed transparent;
+  }
+  #detailName:focus{outline:none; border-bottom-color:var(--packet-edge);}
+  h2.sheet-title{font-family:'Young Serif',serif; font-weight:400; font-size:22px; margin:0; flex:1;}
 
-  label{display:block; font-size:11px; font-weight:600; text-transform:uppercase; letter-spacing:0.06em; color:var(--ink-soft); margin:16px 0 6px;}
-  input, select, textarea{
+  label{display:block; font-size:11px; font-weight:600; text-transform:uppercase; letter-spacing:0.06em; color:var(--ink-soft); margin:14px 0 6px;}
+  input[type=text], input[type=date], select{
     width:100%;
-    font-family:'Instrument Sans',sans-serif;
+    font-family:inherit;
     font-size:14px;
     padding:10px 12px;
     border:1px solid var(--packet-edge);
@@ -228,194 +187,137 @@
     background:#fff;
     color:var(--ink);
   }
-  textarea{resize:vertical; min-height:56px;}
   .row2{display:grid; grid-template-columns:1fr 1fr; gap:10px;}
-
-  .btn{border:none;border-radius:999px;padding:11px 18px;font-family:'Instrument Sans',sans-serif;font-weight:600;font-size:14px;cursor:pointer;}
-  .btn-primary{background:var(--ink); color:var(--packet);}
-  .btn-ghost{background:transparent;color:var(--ink-soft);border:1px solid var(--packet-edge);}
-  .btn-danger{background:transparent;color:var(--clay);border:1px solid #E5C6B6;}
-  .actions{display:flex; gap:8px; margin-top:16px; flex-wrap:wrap;}
 
   .seg{display:flex; gap:6px;}
   .seg button{
     flex:1; padding:9px 4px; border-radius:9px; border:1px solid var(--packet-edge);
-    background:#fff; font-size:12.5px; font-weight:600; color:var(--ink-soft); cursor:pointer;
-    font-family:'Instrument Sans',sans-serif;
+    background:#fff; font-size:13px; font-weight:600; color:var(--ink-soft);
   }
   .seg button.active{background:var(--ink); color:var(--packet); border-color:var(--ink);}
-  .seg.health button.active[data-h="thriving"]{background:var(--leaf); border-color:var(--leaf);}
-  .seg.health button.active[data-h="watch"]{background:var(--marigold); border-color:var(--marigold); color:var(--ink);}
-  .seg.health button.active[data-h="struggling"]{background:var(--clay); border-color:var(--clay);}
 
-  .hidden{display:none !important;}
+  .btn{border:none;border-radius:999px;padding:11px 18px;font-weight:600;font-size:14px;}
+  .btn-primary{background:var(--ink); color:var(--packet); width:100%; margin-top:14px;}
+  .btn-danger{background:transparent;color:var(--clay);border:1px solid #E5C6B6; width:100%; margin-top:22px;}
 
-  details.settings{margin-top:20px; border-top:1px dashed var(--packet-edge); padding-top:12px;}
-  details.settings summary{
-    font-family:var(--mono); font-size:11px; text-transform:uppercase; letter-spacing:0.08em;
-    color:var(--ink-soft); cursor:pointer; list-style:none;
+  /* History */
+  .hist-label{
+    font-size:11px; text-transform:uppercase; letter-spacing:0.1em; font-weight:600;
+    color:var(--ink-soft); display:flex; align-items:center; gap:8px; margin:22px 0 4px;
   }
-  details.settings summary::before{content:'▸ ';}
-  details.settings[open] summary::before{content:'▾ ';}
+  .hist-label::after{content:''; flex:1; height:1px; background:var(--packet-edge);}
+  #historyList{list-style:none; margin:0; padding:0;}
+  .log{display:flex; align-items:flex-start; gap:10px; padding:10px 0; border-bottom:1px dashed var(--packet-edge);}
+  .log:last-child{border-bottom:none;}
+  .log-icon{font-size:15px; margin-top:1px;}
+  .log-body{flex:1; min-width:0; font-size:13.5px;}
+  .log-note{color:var(--ink-soft);}
+  .log-date{color:var(--ink-soft); font-size:11px; margin-top:2px; text-transform:uppercase; letter-spacing:0.05em;}
+  .log-del{background:none; border:none; color:var(--ink-soft); font-size:13px; padding:2px 6px;}
+  .empty{color:var(--ink-soft); font-size:13px; padding:16px 0; text-align:center;}
 
-  .timeline{margin-top:20px;}
-  .tl-label{
-    font-family:var(--mono); font-size:11px; text-transform:uppercase; letter-spacing:0.1em;
-    color:var(--ink-soft); display:flex; align-items:center; gap:8px; margin-bottom:6px;
+  /* ============ Undo toast ============ */
+  #toast{
+    position:fixed;
+    left:50%; bottom:calc(18px + env(safe-area-inset-bottom));
+    transform:translateX(-50%);
+    background:var(--cream);
+    color:var(--field);
+    border-radius:999px;
+    padding:10px 10px 10px 18px;
+    display:none;
+    align-items:center;
+    gap:12px;
+    font-size:13.5px;
+    font-weight:500;
+    box-shadow:0 6px 24px rgba(0,0,0,0.35);
+    z-index:60;
+    max-width:calc(100vw - 32px);
   }
-  .tl-label::after{content:''; flex:1; height:1px; background:var(--packet-edge);}
-  .tl-item{display:flex; gap:11px; padding:10px 0; border-bottom:1px dashed var(--packet-edge); font-size:13.5px;}
-  .tl-item:last-child{border-bottom:none;}
-  .tl-icon{font-size:15px; margin-top:1px;}
-  .tl-date{font-family:var(--mono); color:var(--ink-soft); font-size:10.5px; margin-top:3px; text-transform:uppercase; letter-spacing:0.05em;}
-  .tl-tag{
-    display:inline-block; font-family:var(--mono); font-size:10px; font-weight:600;
-    padding:1px 7px; border-radius:5px; margin-left:6px; text-transform:uppercase; letter-spacing:0.04em;
+  #toast.show{display:flex;}
+  #toastMsg{white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+  #undoBtn{
+    background:var(--field);
+    color:var(--cream);
+    border:none;
+    border-radius:999px;
+    padding:6px 14px;
+    font-weight:600;
+    font-size:13px;
+    flex-shrink:0;
   }
-  .tl-tag.thriving{background:#E6EEDF; color:var(--leaf);}
-  .tl-tag.watch{background:#F6EBD2; color:#A87C1E;}
-  .tl-tag.struggling{background:#F5DFD4; color:var(--clay);}
-  .empty{color:var(--ink-soft); font-size:13px; padding:18px 0; text-align:center;}
 </style>
 </head>
 <body>
 
 <header>
-  <div class="masthead">
-    <div>
-      <h1>Plot &amp; Ledger</h1>
-      <div class="date" id="todayLine"></div>
-    </div>
-    <button id="addBtn">+ Add plant</button>
+  <div>
+    <h1>Plot &amp; Ledger</h1>
+    <div class="date" id="todayLine"></div>
   </div>
+  <button id="addBtn">+ Plant</button>
 </header>
 
 <main>
-  <div id="schedule"></div>
+  <ul id="plantList"><li class="list-note">Loading…</li></ul>
 </main>
 
-<!-- ===== Detail sheet ===== -->
+<!-- ===== Plant detail / history ===== -->
 <div class="overlay" id="detailOverlay">
   <div class="sheet">
     <div class="sheet-head">
-      <div>
-        <h2 id="detailName">Plant</h2>
-        <div class="sheet-sub" id="detailMeta"></div>
-      </div>
-      <button class="closeBtn" id="detailClose">✕</button>
+      <span class="icon" id="detailIcon">🌿</span>
+      <input type="text" id="detailName" aria-label="Plant name">
+      <button class="closeBtn" data-close>✕</button>
     </div>
 
-    <label>Log an entry</label>
-    <div class="seg" id="logTypeToggle">
+    <label>Add an entry</label>
+    <div class="seg" id="entryType">
       <button data-type="water" class="active">💧 Water</button>
       <button data-type="feed">🌱 Feed</button>
-      <button data-type="health">🩺 Health</button>
     </div>
-
-    <div id="feedFields" class="hidden">
-      <label>Product</label>
-      <input type="text" id="logProduct" placeholder="e.g. Tomato-Tone 3-4-6, fish emulsion…">
+    <div class="row2" style="margin-top:10px;">
+      <input type="date" id="entryDate" aria-label="Entry date">
+      <input type="text" id="entryNote" placeholder="Note / product (optional)">
     </div>
+    <button class="btn btn-primary" id="saveEntryBtn">Save entry</button>
 
-    <div id="healthFields" class="hidden">
-      <label>Condition</label>
-      <div class="seg health" id="healthToggle">
-        <button data-h="thriving">Thriving</button>
-        <button data-h="watch" class="active">Watch</button>
-        <button data-h="struggling">Struggling</button>
-      </div>
-    </div>
+    <div class="hist-label">History</div>
+    <ul id="historyList"></ul>
 
-    <div class="row2">
-      <div>
-        <label>Date</label>
-        <input type="date" id="logDate">
-      </div>
-      <div>
-        <label>&nbsp;</label>
-        <button class="btn btn-primary" style="width:100%;" id="saveLogBtn">Save entry</button>
-      </div>
-    </div>
-    <label>Note</label>
-    <textarea id="logNote" placeholder="Amount, what you noticed, anything worth remembering…"></textarea>
-
-    <details class="settings">
-      <summary>Plant settings</summary>
-      <div class="row2">
-        <div>
-          <label>Name</label>
-          <input type="text" id="editName">
-        </div>
-        <div>
-          <label>Date planted</label>
-          <input type="date" id="editPlanted">
-        </div>
-      </div>
-      <label>Planted in</label>
-      <select id="editContainer">
-        <option value="in-ground">In-ground</option>
-        <option value="fabric pot">Fabric pot</option>
-        <option value="ceramic pot">Ceramic / glazed pot</option>
-        <option value="plastic pot">Plastic container</option>
-      </select>
-      <div class="actions">
-        <button class="btn btn-ghost" id="saveSettingsBtn">Save settings</button>
-        <button class="btn btn-danger" id="archiveBtn">Remove plant</button>
-      </div>
-    </details>
-
-    <div class="timeline">
-      <div class="tl-label">History</div>
-      <div id="detailTimeline"></div>
-    </div>
+    <button class="btn btn-danger" id="removeBtn">Remove plant</button>
   </div>
 </div>
 
-<!-- ===== Add plant sheet ===== -->
+<!-- ===== Add plant ===== -->
 <div class="overlay" id="addOverlay">
   <div class="sheet">
     <div class="sheet-head">
-      <h2>Add a plant</h2>
-      <button class="closeBtn" id="addClose">✕</button>
+      <h2 class="sheet-title">Add a plant</h2>
+      <button class="closeBtn" data-close>✕</button>
     </div>
     <label>Name</label>
     <input type="text" id="newName" placeholder="e.g. Kishu Mandarin">
-    <label>Type</label>
+    <label>Icon</label>
     <select id="newType">
-      <option value="citrus">Citrus 🍋</option>
-      <option value="tomato">Tomato 🍅</option>
-      <option value="pepper">Pepper 🌶️</option>
-      <option value="vine">Vine / Melon 🍉</option>
-      <option value="other">Other 🌿</option>
+      <option value="citrus">🍋 Citrus</option>
+      <option value="tomato">🍅 Tomato</option>
+      <option value="pepper">🌶️ Pepper</option>
+      <option value="vine">🍉 Vine / Melon</option>
+      <option value="other">🌿 Other</option>
     </select>
-    <div class="row2">
-      <div>
-        <label>Container</label>
-        <select id="newContainer">
-          <option value="in-ground">In-ground</option>
-          <option value="fabric pot">Fabric pot</option>
-          <option value="ceramic pot">Ceramic / glazed pot</option>
-          <option value="plastic pot">Plastic container</option>
-        </select>
-      </div>
-      <div>
-        <label>Date planted</label>
-        <input type="date" id="newPlanted">
-      </div>
-    </div>
-    <div class="actions">
-      <button class="btn btn-primary" id="saveNewBtn">Add plant</button>
-    </div>
+    <button class="btn btn-primary" id="saveNewBtn">Add plant</button>
   </div>
 </div>
 
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
-<script>
-/* =========================================================
-   FIREBASE CONFIG — replace with your project's credentials
-   ========================================================= */
-const firebaseConfig = {
+<div id="toast"><span id="toastMsg"></span><button id="undoBtn">Undo</button></div>
+
+<script type="module">
+import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
+import { getDatabase, ref, onValue, push, update, remove } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js';
+
+/* ============ Data layer ============ */
+const app = initializeApp({
   apiKey: "AIzaSyD8z8fDUSyvx6V4JZfzzKXlVlhT2sEpMu8",
   authDomain: "plot-and-ledger.firebaseapp.com",
   databaseURL: "https://plot-and-ledger-default-rtdb.firebaseio.com",
@@ -423,275 +325,225 @@ const firebaseConfig = {
   storageBucket: "plot-and-ledger.firebasestorage.app",
   messagingSenderId: "877184847662",
   appId: "1:877184847662:web:b2792e7f4eeb9d076f74bf"
-};
-firebase.initializeApp(firebaseConfig);
-const db = firebase.database();
-const plantsRef = db.ref('plants');
+});
+const db = getDatabase(app);
 
-const TYPE_PRESETS = {
-  citrus: { icon: '🍋', water: 7, feed: 30 },
-  tomato: { icon: '🍅', water: 4, feed: 21 },
-  pepper: { icon: '🌶️', water: 5, feed: 21 },
-  vine:   { icon: '🍉', water: 5, feed: 21 },
-  other:  { icon: '🌿', water: 6, feed: 21 }
-};
-const HEALTH_LABEL = {thriving:'Thriving', watch:'Watch', struggling:'Struggling'};
+let plants = {};        // full mirror of /plants
+let openPlantId = null; // plant shown in the detail sheet
 
-let plants = {};
-let activeId = null;
-let activeLogType = 'water';
-let activeHealth = 'watch';
+const logEntry   = (id, entry) => push(ref(db, `plants/${id}/logs`), entry);
+const deleteLog  = (id, key)   => remove(ref(db, `plants/${id}/logs/${key}`));
+const savePlant  = (id, data)  => update(ref(db, `plants/${id}`), data);
+const addPlant   = (data)      => push(ref(db, 'plants'), data);
 
-/* ---------- Sync ---------- */
-plantsRef.on('value', snap => {
-  plants = snap.val() || {};
-  render();
-  if (activeId && plants[activeId]) renderDetail(activeId);
+/* ============ Helpers ============ */
+const $ = id => document.getElementById(id);
+const ICONS = { citrus:'🍋', tomato:'🍅', pepper:'🌶️', vine:'🍉', other:'🌿' };
+const CARE = { water:{icon:'💧', verb:'Watered'}, feed:{icon:'🌱', verb:'Fed'} };
+const DAY = 86400000;
+
+const esc = s => String(s).replace(/[&<>"']/g, c =>
+  ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+function todayStr(){
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+}
+function daysAgo(dateStr){
+  if (!dateStr) return null;
+  const [y,m,d] = dateStr.slice(0,10).split('-').map(Number);
+  const today = new Date(); today.setHours(0,0,0,0);
+  return Math.round((today - new Date(y, m-1, d)) / DAY);
+}
+function fmtDate(dateStr){
+  const [y,m,d] = dateStr.slice(0,10).split('-').map(Number);
+  const date = new Date(y, m-1, d);
+  const opts = {month:'short', day:'numeric'};
+  if (y !== new Date().getFullYear()) opts.year = 'numeric';
+  return date.toLocaleDateString(undefined, opts);
+}
+function careLogs(p, type){
+  return Object.entries(p.logs || {})
+    .filter(([,l]) => l.type === type)
+    .sort(([,a],[,b]) => b.date.localeCompare(a.date));
+}
+function lastDone(p, type){
+  const [first] = careLogs(p, type);
+  return first ? daysAgo(first[1].date) : null;   // null = never
+}
+function plantIcon(p){ return ICONS[p.type] || ICONS.other; }
+
+/* ============ Plant list ============ */
+function careBtnHTML(type, days){
+  const cls  = days === 0 ? 'today' : days === null ? 'never' : '';
+  const text = days === 0 ? 'today' : days === null ? '—' : `${days}d`;
+  return `<button class="care-btn" data-action="${type}" aria-label="Log ${type} today">
+    <span class="care-days ${cls}">${text}</span>
+    <span class="care-label">${CARE[type].icon} ${type}</span>
+  </button>`;
+}
+function renderList(){
+  $('todayLine').textContent =
+    new Date().toLocaleDateString(undefined, {weekday:'long', month:'long', day:'numeric'});
+
+  const rows = Object.entries(plants)
+    .filter(([,p]) => !p.archived)
+    .map(([id,p]) => ({id, p, water:lastDone(p,'water'), feed:lastDone(p,'feed')}))
+    .sort((a,b) => (b.water ?? 9999) - (a.water ?? 9999) || a.p.name.localeCompare(b.p.name));
+
+  $('plantList').innerHTML = rows.length === 0
+    ? '<li class="list-note">No plants yet — add one to start tracking.</li>'
+    : rows.map(({id,p,water,feed}) => `
+      <li class="plant" data-id="${id}">
+        <button class="plant-name" data-action="open">
+          <span class="icon">${plantIcon(p)}</span>
+          <span class="label">${esc(p.name)}</span>
+        </button>
+        ${careBtnHTML('water', water)}
+        ${careBtnHTML('feed', feed)}
+      </li>`).join('');
+}
+
+$('plantList').addEventListener('click', e => {
+  const btn = e.target.closest('[data-action]');
+  if (!btn) return;
+  const id = btn.closest('.plant').dataset.id;
+  if (btn.dataset.action === 'open') openDetail(id);
+  else quickLog(id, btn.dataset.action);
 });
 
-function seedIfEmpty(){
-  plantsRef.once('value', snap => {
-    if (snap.val()) return;
-    const starter = [
-      ['Meyer Lemon','citrus','ceramic pot'],
-      ['Unidentified Lemon','citrus','in-ground'],
-      ['Dekopon','citrus','in-ground'],
-      ['Moro Blood Orange','citrus','in-ground'],
-      ['Kishu Mandarin','citrus','in-ground'],
-      ['Carolina Reaper','pepper','fabric pot'],
-      ['Shishito Pepper','pepper','fabric pot'],
-      ['Pink Brandywine Tomato','tomato','fabric pot'],
-      ['Cherokee Purple Tomato','tomato','fabric pot'],
-      ['Black Diamond Watermelon','vine','in-ground']
-    ];
-    starter.forEach(([name,type,container]) => addPlant(name,type,container,null));
-  });
-}
-
-/* ---------- Helpers ---------- */
-const DAY = 86400000;
-function daysSince(dateStr){
-  if(!dateStr) return null;
-  return Math.floor((Date.now() - new Date(dateStr).getTime()) / DAY);
-}
-function lastLogOfType(p, type){
-  const logs = p.logs ? Object.values(p.logs) : [];
-  return logs.filter(l=>l.type===type).sort((a,b)=>new Date(b.date)-new Date(a.date))[0] || null;
-}
-function careState(p, type){
-  const preset = TYPE_PRESETS[p.type] || TYPE_PRESETS.other;
-  const interval = (type==='water' ? p.waterInterval : p.feedInterval) || preset[type==='water'?'water':'feed'];
-  const last = lastLogOfType(p, type);
-  const since = last ? daysSince(last.date) : null;
-  const dueIn = since === null ? -999 : interval - since;   // negative = overdue
-  let status, text;
-  if (since === null){ status='overdue'; text='never'; }
-  else if (dueIn < 0){ status='overdue'; text=`${-dueIn}d over`; }
-  else if (dueIn === 0){ status='soon'; text='due today'; }
-  else if (dueIn === 1){ status='soon'; text='due tmrw'; }
-  else { status='good'; text=`in ${dueIn}d`; }
-  return {status, text, since, dueIn, interval};
-}
-function latestHealth(p){
-  const h = lastLogOfType(p,'health');
-  return h && h.health ? h : null;
-}
-function fmtDate(d){ return new Date(d).toLocaleDateString(undefined,{month:'short', day:'numeric'}); }
-function rank(s){ return s==='overdue'?0 : s==='soon'?1 : 2; }
-
-/* ---------- Render ---------- */
-function render(){
-  const today = new Date();
-  document.getElementById('todayLine').textContent =
-    today.toLocaleDateString(undefined,{weekday:'long', month:'long', day:'numeric'});
-
-  const active = Object.entries(plants).filter(([,p])=>!p.archived);
-
-  /* Schedule, worst-first */
-  const schedule = document.getElementById('schedule');
-  if (active.length === 0){
-    schedule.innerHTML = '<div class="sched-empty">No plants yet — add one to start tracking.</div>';
-    return;
-  }
-  schedule.innerHTML = active
-    .map(([id,p])=>({id, p, w:careState(p,'water'), f:careState(p,'feed')}))
-    .sort((a,b)=> Math.min(rank(a.w.status),rank(a.f.status)) - Math.min(rank(b.w.status),rank(b.f.status)))
-    .map(({id,p,w,f})=>{
-      const preset = TYPE_PRESETS[p.type] || TYPE_PRESETS.other;
-      const age = daysSince(p.planted);
-      return `
-        <div class="sched-row">
-          <div class="sched-plant" onclick="openDetail('${id}')">
-            <span class="sched-icon">${preset.icon}</span>
-            <div>
-              <div class="sched-name">${p.name}</div>
-              <div class="sched-sub">${age===null?'—':'day '+age}</div>
-            </div>
-          </div>
-          <div class="sched-care">
-            <div class="sched-block">
-              <span class="sched-label">💧 Water</span>
-              <span class="sched-pill ${w.status}">${w.text}</span>
-              <button class="sched-btn" onclick="quickLog('${id}','water')">Log now</button>
-              <span class="sched-interval">every <input type="number" min="1" value="${p.waterInterval || preset.water}" onchange="updateInterval('${id}','water',this.value)">d</span>
-            </div>
-            <div class="sched-block">
-              <span class="sched-label">🌱 Feed</span>
-              <span class="sched-pill ${f.status}">${f.text}</span>
-              <button class="sched-btn" onclick="quickLog('${id}','feed')">Log now</button>
-              <span class="sched-interval">every <input type="number" min="1" value="${p.feedInterval || preset.feed}" onchange="updateInterval('${id}','feed',this.value)">d</span>
-            </div>
-          </div>
-        </div>`;
-    }).join('');
-}
+/* ============ Quick log + undo ============ */
+let undoState = null; // {plantId, key, timer}
 
 function quickLog(id, type){
-  plantsRef.child(id).child('logs').push({type, date:new Date().toISOString().slice(0,10)});
+  const res = logEntry(id, {type, date: todayStr()});
+  clearTimeout(undoState?.timer);
+  undoState = {plantId:id, key:res.key, timer:setTimeout(hideToast, 6000)};
+  $('toastMsg').textContent = `${CARE[type].icon} ${CARE[type].verb} ${plants[id]?.name || ''}`;
+  $('toast').classList.add('show');
 }
-window.quickLog = quickLog;
-
-function updateInterval(id, type, value){
-  const n = parseInt(value,10);
-  if (!n || n<1) return;
-  plantsRef.child(id).update(type==='water' ? {waterInterval:n} : {feedInterval:n});
+function hideToast(){
+  clearTimeout(undoState?.timer);
+  undoState = null;
+  $('toast').classList.remove('show');
 }
-window.updateInterval = updateInterval;
+$('undoBtn').addEventListener('click', () => {
+  if (undoState) deleteLog(undoState.plantId, undoState.key);
+  hideToast();
+});
 
-/* ---------- Detail ---------- */
+/* ============ Detail sheet ============ */
+let entryTypeSel = 'water';
+
 function openDetail(id){
-  activeId = id;
-  setLogType('water');
-  document.getElementById('logNote').value='';
-  document.getElementById('logProduct').value='';
-  document.getElementById('logDate').value = new Date().toISOString().slice(0,10);
-  renderDetail(id);
-  document.getElementById('detailOverlay').classList.add('open');
+  openPlantId = id;
+  setEntryType('water');
+  $('entryDate').value = todayStr();
+  $('entryNote').value = '';
+  renderDetail();
+  $('detailOverlay').classList.add('open');
 }
-window.openDetail = openDetail;
-
 function closeDetail(){
-  document.getElementById('detailOverlay').classList.remove('open');
-  activeId=null;
+  openPlantId = null;
+  $('detailOverlay').classList.remove('open');
 }
-function renderDetail(id){
-  const p = plants[id];
-  if(!p) return closeDetail();
-  const preset = TYPE_PRESETS[p.type] || TYPE_PRESETS.other;
-  const age = daysSince(p.planted);
-  document.getElementById('detailName').textContent = `${preset.icon} ${p.name}`;
-  document.getElementById('detailMeta').textContent =
-    `${p.container || '—'} · planted ${p.planted ? fmtDate(p.planted) : '—'} · day ${age ?? '—'}`;
-  document.getElementById('editName').value = p.name;
-  document.getElementById('editPlanted').value = p.planted || '';
-  document.getElementById('editContainer').value = p.container || 'in-ground';
+function renderDetail(){
+  const p = plants[openPlantId];
+  if (!p || p.archived) return closeDetail();
+  $('detailIcon').textContent = plantIcon(p);
+  if (document.activeElement !== $('detailName')) $('detailName').value = p.name;
 
-  const logs = p.logs ? Object.values(p.logs).sort((a,b)=>new Date(b.date)-new Date(a.date)) : [];
-  const tl = document.getElementById('detailTimeline');
-  const icon = {water:'💧', feed:'🌱', health:'🩺'};
-  tl.innerHTML = logs.length===0
-    ? '<div class="empty">No entries yet — log the first watering, feeding, or health check above.</div>'
-    : logs.map(l=>`
-      <div class="tl-item">
-        <span class="tl-icon">${icon[l.type]||'•'}</span>
-        <div>
-          <div>
-            ${l.type==='feed' && l.product ? `<strong>${l.product}</strong>${l.note?' — '+l.note:''}`
-              : l.type==='health' ? `${l.note || 'Health check'}${l.health?`<span class="tl-tag ${l.health}">${HEALTH_LABEL[l.health]}</span>`:''}`
-              : (l.note || 'Watered')}
+  const logs = Object.entries(p.logs || {})
+    .filter(([,l]) => l.type === 'water' || l.type === 'feed')
+    .sort(([,a],[,b]) => b.date.localeCompare(a.date));
+
+  $('historyList').innerHTML = logs.length === 0
+    ? '<li class="empty">No entries yet.</li>'
+    : logs.map(([key,l]) => {
+        const note = l.product || l.note;
+        return `
+        <li class="log" data-key="${key}">
+          <span class="log-icon">${CARE[l.type].icon}</span>
+          <div class="log-body">
+            ${CARE[l.type].verb}${note ? ` <span class="log-note">— ${esc(note)}</span>` : ''}
+            <div class="log-date">${fmtDate(l.date)}</div>
           </div>
-          <div class="tl-date">${fmtDate(l.date)}</div>
-        </div>
-      </div>`).join('');
+          <button class="log-del" data-action="del" aria-label="Delete entry">✕</button>
+        </li>`;
+      }).join('');
 }
 
-function setLogType(type){
-  activeLogType = type;
-  document.querySelectorAll('#logTypeToggle button').forEach(b=>b.classList.toggle('active', b.dataset.type===type));
-  document.getElementById('feedFields').classList.toggle('hidden', type!=='feed');
-  document.getElementById('healthFields').classList.toggle('hidden', type!=='health');
+function setEntryType(type){
+  entryTypeSel = type;
+  document.querySelectorAll('#entryType button').forEach(b =>
+    b.classList.toggle('active', b.dataset.type === type));
 }
-document.querySelectorAll('#logTypeToggle button').forEach(btn=>{
-  btn.onclick = ()=>setLogType(btn.dataset.type);
-});
-document.querySelectorAll('#healthToggle button').forEach(btn=>{
-  btn.onclick = ()=>{
-    activeHealth = btn.dataset.h;
-    document.querySelectorAll('#healthToggle button').forEach(b=>b.classList.toggle('active', b===btn));
-  };
+$('entryType').addEventListener('click', e => {
+  const btn = e.target.closest('[data-type]');
+  if (btn) setEntryType(btn.dataset.type);
 });
 
-document.getElementById('saveLogBtn').onclick = ()=>{
-  if(!activeId) return;
-  const entry = {
-    type: activeLogType,
-    date: document.getElementById('logDate').value || new Date().toISOString().slice(0,10),
-    note: document.getElementById('logNote').value.trim()
-  };
-  if (activeLogType==='feed'){
-    const prod = document.getElementById('logProduct').value.trim();
-    if (prod) entry.product = prod;
-  }
-  if (activeLogType==='health') entry.health = activeHealth;
-  plantsRef.child(activeId).child('logs').push(entry);
-  document.getElementById('logNote').value='';
-  document.getElementById('logProduct').value='';
-};
+$('saveEntryBtn').addEventListener('click', () => {
+  if (!openPlantId) return;
+  const entry = {type: entryTypeSel, date: $('entryDate').value || todayStr()};
+  const note = $('entryNote').value.trim();
+  if (note) entry.note = note;
+  logEntry(openPlantId, entry);
+  $('entryNote').value = '';
+  $('entryDate').value = todayStr();
+});
 
-document.getElementById('saveSettingsBtn').onclick = ()=>{
-  if(!activeId) return;
-  plantsRef.child(activeId).update({
-    name: document.getElementById('editName').value.trim() || plants[activeId].name,
-    planted: document.getElementById('editPlanted').value || plants[activeId].planted || null,
-    container: document.getElementById('editContainer').value
-  });
-};
+$('historyList').addEventListener('click', e => {
+  const btn = e.target.closest('[data-action="del"]');
+  if (!btn || !openPlantId) return;
+  if (confirm('Delete this entry?')) deleteLog(openPlantId, btn.closest('.log').dataset.key);
+});
 
-document.getElementById('archiveBtn').onclick = ()=>{
-  if(!activeId) return;
-  if(!confirm('Remove this plant from your garden? Its history is kept, not deleted.')) return;
-  plantsRef.child(activeId).update({archived:true});
+$('detailName').addEventListener('change', () => {
+  const name = $('detailName').value.trim();
+  if (openPlantId && name) savePlant(openPlantId, {name});
+});
+
+$('removeBtn').addEventListener('click', () => {
+  if (!openPlantId) return;
+  if (!confirm('Remove this plant? Its history is kept, not deleted.')) return;
+  savePlant(openPlantId, {archived: true});
   closeDetail();
-};
+});
 
-document.getElementById('detailClose').onclick = closeDetail;
-document.getElementById('detailOverlay').onclick = e=>{ if(e.target.id==='detailOverlay') closeDetail(); };
+/* ============ Add plant ============ */
+$('addBtn').addEventListener('click', () => {
+  $('newName').value = '';
+  $('newType').value = 'other';
+  $('addOverlay').classList.add('open');
+  $('newName').focus();
+});
+$('saveNewBtn').addEventListener('click', () => {
+  const name = $('newName').value.trim();
+  if (!name){ alert('Give the plant a name first.'); return; }
+  addPlant({name, type: $('newType').value, archived: false});
+  $('addOverlay').classList.remove('open');
+});
 
-/* ---------- Add ---------- */
-function openAdd(){
-  document.getElementById('newName').value='';
-  document.getElementById('newType').value='citrus';
-  document.getElementById('newContainer').value='in-ground';
-  document.getElementById('newPlanted').value=new Date().toISOString().slice(0,10);
-  document.getElementById('addOverlay').classList.add('open');
-}
-document.getElementById('addBtn').onclick = openAdd;
-document.getElementById('addClose').onclick = ()=>document.getElementById('addOverlay').classList.remove('open');
-document.getElementById('addOverlay').onclick = e=>{ if(e.target.id==='addOverlay') document.getElementById('addOverlay').classList.remove('open'); };
-
-function addPlant(name,type,container,planted){
-  const preset = TYPE_PRESETS[type] || TYPE_PRESETS.other;
-  plantsRef.push({
-    name, type, container,
-    planted: planted || new Date().toISOString().slice(0,10),
-    waterInterval: preset.water,
-    feedInterval: preset.feed,
-    archived: false
+/* ============ Sheet close behavior ============ */
+document.querySelectorAll('.overlay').forEach(ov => {
+  ov.addEventListener('click', e => {
+    if (e.target === ov || e.target.closest('[data-close]')){
+      if (ov.id === 'detailOverlay') closeDetail();
+      else ov.classList.remove('open');
+    }
   });
-}
-document.getElementById('saveNewBtn').onclick = ()=>{
-  const name = document.getElementById('newName').value.trim();
-  if(!name){ alert('Give the plant a name first.'); return; }
-  addPlant(
-    name,
-    document.getElementById('newType').value,
-    document.getElementById('newContainer').value,
-    document.getElementById('newPlanted').value
-  );
-  document.getElementById('addOverlay').classList.remove('open');
-};
+});
 
-seedIfEmpty();
+/* ============ Subscribe (kick everything off) ============ */
+onValue(ref(db, 'plants'),
+  snap => {
+    plants = snap.val() || {};
+    renderList();
+    if (openPlantId) renderDetail();
+  },
+  () => { $('plantList').innerHTML = '<li class="list-note">Couldn’t reach the database — check your connection.</li>'; }
+);
 </script>
 </body>
 </html>
