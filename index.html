@@ -3,12 +3,12 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>Plot &amp; Ledger</title>
+<title>My Garden</title>
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
 <link rel="icon" type="image/png" sizes="512x512" href="icons/icon-512.png">
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
-<meta name="apple-mobile-web-app-title" content="Plot &amp; Ledger">
+<meta name="apple-mobile-web-app-title" content="My Garden">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#182419">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -179,15 +179,24 @@
   label{display:block; font-size:11px; font-weight:600; text-transform:uppercase; letter-spacing:0.06em; color:var(--ink-soft); margin:14px 0 6px;}
   input[type=text], input[type=date], select{
     width:100%;
+    min-width:0;
     font-family:inherit;
-    font-size:14px;
+    font-size:16px; /* below 16px iOS Safari zooms in when the field is focused */
     padding:10px 12px;
+    min-height:46px;
     border:1px solid var(--packet-edge);
     border-radius:10px;
     background:#fff;
     color:var(--ink);
   }
+  input[type=date]{
+    -webkit-appearance:none;
+    appearance:none;
+    text-align:left;
+  }
   .row2{display:grid; grid-template-columns:1fr 1fr; gap:10px;}
+  .row2 > *{min-width:0;}
+  .field label{margin-top:10px;}
 
   .seg{display:flex; gap:6px;}
   .seg button{
@@ -277,7 +286,7 @@
 
 <header>
   <div>
-    <h1>Plot &amp; Ledger</h1>
+    <h1>My Garden</h1>
     <div class="date" id="todayLine"></div>
   </div>
   <button id="addBtn">+ Plant</button>
@@ -297,14 +306,26 @@
     </div>
     <div class="emoji-grid" id="detailEmoji" hidden></div>
 
-    <label>Add an entry</label>
+    <div class="hist-label">Fertilizer</div>
+    <label for="fertType">Recommended type</label>
+    <input type="text" id="fertType" placeholder="e.g. Fish emulsion 5-1-1">
+    <label for="fertSchedule">Schedule</label>
+    <input type="text" id="fertSchedule" placeholder="e.g. Every 2 weeks, spring–fall">
+
+    <div class="hist-label">Add an entry</div>
     <div class="seg" id="entryType">
       <button data-type="water" class="active">💧 Water</button>
       <button data-type="feed">🌱 Feed</button>
     </div>
-    <div class="row2" style="margin-top:10px;">
-      <input type="date" id="entryDate" aria-label="Entry date">
-      <input type="text" id="entryNote" placeholder="Note / product (optional)">
+    <div class="row2">
+      <div class="field">
+        <label for="entryDate">Date</label>
+        <input type="date" id="entryDate">
+      </div>
+      <div class="field">
+        <label for="entryNote">Note / product</label>
+        <input type="text" id="entryNote" placeholder="Optional">
+      </div>
     </div>
     <button class="btn btn-primary" id="saveEntryBtn">Save entry</button>
 
@@ -492,6 +513,8 @@ function renderDetail(){
   if (!p || p.archived) return closeDetail();
   $('detailIcon').textContent = plantIcon(p);
   if (document.activeElement !== $('detailName')) $('detailName').value = p.name;
+  if (document.activeElement !== $('fertType')) $('fertType').value = p.fertilizer || '';
+  if (document.activeElement !== $('fertSchedule')) $('fertSchedule').value = p.fertilizerSchedule || '';
 
   const logs = Object.entries(p.logs || {})
     .filter(([,l]) => l.type === 'water' || l.type === 'feed')
@@ -542,6 +565,13 @@ $('historyList').addEventListener('click', e => {
 $('detailName').addEventListener('change', () => {
   const name = $('detailName').value.trim();
   if (openPlantId && name) savePlant(openPlantId, {name});
+});
+
+$('fertType').addEventListener('change', () => {
+  if (openPlantId) savePlant(openPlantId, {fertilizer: $('fertType').value.trim() || null});
+});
+$('fertSchedule').addEventListener('change', () => {
+  if (openPlantId) savePlant(openPlantId, {fertilizerSchedule: $('fertSchedule').value.trim() || null});
 });
 
 $('detailIcon').addEventListener('click', () => {
