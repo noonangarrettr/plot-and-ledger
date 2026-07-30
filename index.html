@@ -356,6 +356,7 @@
 <script type="module">
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
 import { getDatabase, ref, onValue, push, update, remove } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js';
+import { getAuth, signInAnonymously, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
 
 /* ============ Data layer ============ */
 const app = initializeApp({
@@ -368,6 +369,8 @@ const app = initializeApp({
   appId: "1:877184847662:web:b2792e7f4eeb9d076f74bf"
 });
 const db = getDatabase(app);
+const auth = getAuth(app);
+signInAnonymously(auth).catch(err => console.error('Auth failed:', err.code, err.message));
 
 let plants = {};        // full mirror of /plants
 let openPlantId = null; // plant shown in the detail sheet
@@ -617,15 +620,18 @@ document.querySelectorAll('.overlay').forEach(ov => {
   });
 });
 
-/* ============ Subscribe (kick everything off) ============ */
-onValue(ref(db, 'plants'),
-  snap => {
-    plants = snap.val() || {};
-    renderList();
-    if (openPlantId) renderDetail();
-  },
-  () => { $('plantList').innerHTML = '<li class="list-note">Couldn’t reach the database — check your connection.</li>'; }
-);
+/* ============ Subscribe (kick everything off, once signed in) ============ */
+onAuthStateChanged(auth, user => {
+  if (!user) return;
+  onValue(ref(db, 'plants'),
+    snap => {
+      plants = snap.val() || {};
+      renderList();
+      if (openPlantId) renderDetail();
+    },
+    () => { $('plantList').innerHTML = '<li class="list-note">Couldn’t reach the database — check your connection.</li>'; }
+  );
+});
 </script>
 </body>
 </html>
