@@ -62,6 +62,7 @@
     color:#9BA687;
     margin-top:4px;
   }
+  .header-actions{display:flex; align-items:center; gap:8px; flex-shrink:0;}
   #addBtn{
     background:var(--cream);
     color:var(--field);
@@ -73,6 +74,17 @@
     flex-shrink:0;
   }
   #addBtn:active{transform:scale(0.97);}
+  #signOutBtn{
+    background:transparent;
+    color:#9BA687;
+    border:1px solid #33422F;
+    border-radius:999px;
+    padding:9px 13px;
+    font-weight:600;
+    font-size:13px;
+    flex-shrink:0;
+  }
+  #signOutBtn:active{transform:scale(0.97);}
 
   /* ============ Plant list ============ */
   main{max-width:640px; margin:18px auto 0; padding:0 16px 90px;}
@@ -177,7 +189,7 @@
   h2.sheet-title{font-family:'Young Serif',serif; font-weight:400; font-size:22px; margin:0; flex:1;}
 
   label{display:block; font-size:11px; font-weight:600; text-transform:uppercase; letter-spacing:0.06em; color:var(--ink-soft); margin:14px 0 6px;}
-  input[type=text], input[type=date], select{
+  input[type=text], input[type=date], input[type=email], input[type=password], select{
     width:100%;
     min-width:0;
     font-family:inherit;
@@ -250,6 +262,51 @@
   .log-del{background:none; border:none; color:var(--ink-soft); font-size:13px; padding:2px 6px;}
   .empty{color:var(--ink-soft); font-size:13px; padding:16px 0; text-align:center;}
 
+  /* ============ Sign in ============ */
+  #authGate{
+    position:fixed; inset:0;
+    background:var(--field);
+    display:none;
+    align-items:center;
+    justify-content:center;
+    padding:20px;
+    z-index:80;
+  }
+  #authGate.open{display:flex;}
+  .auth-card{
+    background:var(--packet);
+    color:var(--ink);
+    width:100%;
+    max-width:380px;
+    border-radius:22px;
+    padding:24px 20px 26px;
+  }
+  .auth-card h2{
+    font-family:'Young Serif',serif;
+    font-weight:400;
+    font-size:24px;
+    margin:0;
+  }
+  .auth-card .sub{
+    font-size:13.5px;
+    color:var(--ink-soft);
+    margin:6px 0 2px;
+    line-height:1.45;
+  }
+  #authError{
+    display:none;
+    margin-top:14px;
+    padding:10px 12px;
+    border-radius:10px;
+    background:#F7E6DE;
+    border:1px solid #E5C6B6;
+    color:#8F3E20;
+    font-size:13px;
+    line-height:1.4;
+  }
+  #authError.show{display:block;}
+  #signInBtn[disabled]{opacity:0.6;}
+
   /* ============ Undo toast ============ */
   #toast{
     position:fixed;
@@ -289,7 +346,10 @@
     <h1>My Garden</h1>
     <div class="date" id="todayLine"></div>
   </div>
-  <button id="addBtn">+ Plant</button>
+  <div class="header-actions">
+    <button id="signOutBtn" hidden>Sign out</button>
+    <button id="addBtn" hidden>+ Plant</button>
+  </div>
 </header>
 
 <main>
@@ -351,12 +411,29 @@
   </div>
 </div>
 
+<!-- ===== Sign in ===== -->
+<div id="authGate">
+  <form class="auth-card" id="authForm" autocomplete="on">
+    <h2>My Garden</h2>
+    <p class="sub">Sign in to load and sync your plants.</p>
+    <label for="authEmail">Email</label>
+    <input type="email" id="authEmail" name="email" autocomplete="username"
+           inputmode="email" autocapitalize="none" autocorrect="off" placeholder="you@example.com" required>
+    <label for="authPassword">Password</label>
+    <input type="password" id="authPassword" name="password" autocomplete="current-password" required>
+    <div id="authError" role="alert"></div>
+    <button class="btn btn-primary" id="signInBtn" type="submit">Sign in</button>
+  </form>
+</div>
+
 <div id="toast"><span id="toastMsg"></span><button id="undoBtn">Undo</button></div>
 
 <script type="module">
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
 import { getDatabase, ref, onValue, push, update, remove } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js';
-import { getAuth, signInAnonymously, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
+import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged,
+         setPersistence, browserLocalPersistence, indexedDBLocalPersistence
+       } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
 
 /* ============ Data layer ============ */
 const app = initializeApp({
@@ -370,7 +447,12 @@ const app = initializeApp({
 });
 const db = getDatabase(app);
 const auth = getAuth(app);
-signInAnonymously(auth).catch(err => console.error('Auth failed:', err.code, err.message));
+
+/* Keep the session on this device until an explicit sign-out. IndexedDB is the
+   sturdier store; fall back to localStorage where it isn't available. */
+const persistenceReady = setPersistence(auth, indexedDBLocalPersistence)
+  .catch(() => setPersistence(auth, browserLocalPersistence))
+  .catch(err => console.warn('Session persistence unavailable:', err?.code || err));
 
 let plants = {};        // full mirror of /plants
 let openPlantId = null; // plant shown in the detail sheet
@@ -620,17 +702,93 @@ document.querySelectorAll('.overlay').forEach(ov => {
   });
 });
 
-/* ============ Subscribe (kick everything off, once signed in) ============ */
-onAuthStateChanged(auth, user => {
-  if (!user) return;
-  onValue(ref(db, 'plants'),
+/* ============ Sync (runs only while signed in) ============ */
+let unsubscribePlants = null;
+
+function startSync(){
+  if (unsubscribePlants) return;
+  unsubscribePlants = onValue(ref(db, 'plants'),
     snap => {
       plants = snap.val() || {};
       renderList();
       if (openPlantId) renderDetail();
     },
-    () => { $('plantList').innerHTML = '<li class="list-note">Couldn’t reach the database — check your connection.</li>'; }
+    err => {
+      const denied = /permission[_ ]denied/i.test(err.code || err.message || '');
+      $('plantList').innerHTML = denied
+        ? '<li class="list-note">This account doesn’t have access to the garden database.</li>'
+        : '<li class="list-note">Couldn’t reach the database — check your connection.</li>';
+    }
   );
+}
+function stopSync(){
+  if (unsubscribePlants){ unsubscribePlants(); unsubscribePlants = null; }
+  plants = {};
+  closeDetail();
+  hideToast();
+  $('addOverlay').classList.remove('open');
+  $('plantList').innerHTML = '<li class="list-note">Loading…</li>';
+}
+
+/* ============ Sign in / sign out ============ */
+const AUTH_ERRORS = {
+  'auth/invalid-email':          'That doesn’t look like a valid email address.',
+  'auth/missing-password':       'Enter your password.',
+  'auth/invalid-credential':     'Wrong email or password.',
+  'auth/wrong-password':         'Wrong email or password.',
+  'auth/user-not-found':         'Wrong email or password.',
+  'auth/user-disabled':          'That account has been disabled.',
+  'auth/too-many-requests':      'Too many attempts. Wait a minute and try again.',
+  'auth/network-request-failed': 'Couldn’t reach Firebase — check your connection.',
+  'auth/operation-not-allowed':  'Email/password sign-in isn’t enabled for this project.'
+};
+function showAuthError(msg){
+  $('authError').textContent = msg;
+  $('authError').classList.add('show');
+}
+function hideAuthError(){ $('authError').classList.remove('show'); }
+
+$('authForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const email = $('authEmail').value.trim();
+  const password = $('authPassword').value;
+  if (!email || !password){ showAuthError('Enter your email and password.'); return; }
+  hideAuthError();
+  $('signInBtn').disabled = true;
+  $('signInBtn').textContent = 'Signing in…';
+  try {
+    await persistenceReady;
+    await signInWithEmailAndPassword(auth, email, password);
+  } catch (err) {
+    showAuthError(AUTH_ERRORS[err.code] || `Sign-in failed (${err.code || 'unknown error'}).`);
+  } finally {
+    $('signInBtn').disabled = false;
+    $('signInBtn').textContent = 'Sign in';
+  }
+});
+
+$('signOutBtn').addEventListener('click', async () => {
+  if (!confirm('Sign out of My Garden?')) return;
+  try { await signOut(auth); }
+  catch (err) { alert('Couldn’t sign out: ' + (err.code || err.message)); }
+});
+
+/* ============ Kick everything off ============ */
+onAuthStateChanged(auth, user => {
+  if (user){
+    $('authGate').classList.remove('open');
+    hideAuthError();
+    $('authPassword').value = '';
+    $('signOutBtn').hidden = false;
+    $('addBtn').hidden = false;
+    startSync();
+  } else {
+    stopSync();
+    $('signOutBtn').hidden = true;
+    $('addBtn').hidden = true;
+    $('authGate').classList.add('open');
+    $('authEmail').focus();
+  }
 });
 </script>
 </body>
